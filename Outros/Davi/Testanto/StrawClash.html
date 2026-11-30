@@ -1,0 +1,2735 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coroa de Palha — Torneio de Mega Cartas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   BLOCO G.1 — CSS GLOBAL (identidade, cenas, componentes)
+   ============================================================ */
+*{ box-sizing:border-box; margin:0; padding:0; }
+
+:root{
+  --fundo:#14100b;
+  --fundo-2:#1d1710;
+  --painel:#241b12;
+  --painel-alto:#2f2417;
+  --borda:#5a4224;
+  --pergaminho:#e9d7a8;
+  --texto:#f3e7c8;
+  --texto-fraco:#b09a72;
+  --ouro:#f2b134;
+  --ouro-esc:#8a5f14;
+  --azul:#2f6fb2;
+  --azul-esc:#1c4472;
+  --vermelho:#b23b2f;
+  --vermelho-esc:#6e2119;
+  --grama:#5a8f34;
+  --pedra:#7b6f5c;
+  --sombra:#0a0705;
+}
+
+html,body{ height:100%; }
+body{
+  background:var(--fundo);
+  background-image:
+    radial-gradient(ellipse at 18% 8%, #2a1f12 0%, transparent 55%),
+    radial-gradient(ellipse at 88% 92%, #20160d 0%, transparent 60%),
+    var(--fundo);
+  color:var(--texto);
+  font-family:'VT323', monospace;
+  font-size:21px;
+  line-height:1.35;
+  overflow-x:hidden;
+}
+
+/* grão de filme sobre tudo */
+body::before{
+  content:'';
+  position:fixed; inset:0; z-index:999; pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  opacity:.05;
+  mix-blend-mode:overlay;
+}
+
+#app{
+  min-height:100vh;
+  display:flex; flex-direction:column; align-items:center;
+  padding:14px 10px 40px;
+}
+
+/* ---------- cenas ---------- */
+.cena{ display:none; width:min(1080px, 100%); }
+.cena.ativa{ display:block; margin: auto; animation:fadeUp .38s ease both; }
+@keyframes fadeUp{
+  from{ opacity:0; transform:translateY(18px); }
+  to{ opacity:1; transform:translateY(0); }
+}
+
+/* ---------- tipografia ---------- */
+h1,h2,h3,.pixel{
+  font-family:'Press Start 2P', monospace;
+  font-weight:400;
+  letter-spacing:1px;
+  line-height:1.5;
+}
+h1{ font-size:clamp(20px, 4.4vw, 40px); }
+h2{ font-size:clamp(14px, 2.6vw, 21px); }
+h3{ font-size:12px; color:var(--ouro); letter-spacing:2px; text-transform:uppercase; }
+p{ font-size:20px; color:var(--texto-fraco); }
+strong{ color:var(--texto); }
+em{ font-style:normal; }
+
+/* ---------- botões pixel ---------- */
+.btn{
+  font-family:'Press Start 2P', monospace;
+  font-size:12px; letter-spacing:1px; text-transform:uppercase;
+  color:#2a1c0c;
+  background:var(--ouro);
+  border:3px solid #2a1c0c;
+  box-shadow:0 5px 0 var(--ouro-esc), 0 9px 0 var(--sombra);
+  padding:15px 22px;
+  cursor:pointer;
+  display:inline-flex; align-items:center; gap:10px; justify-content:center;
+  transition:transform .12s ease, box-shadow .12s ease, filter .2s ease;
+  user-select:none;
+}
+.btn:hover{ transform:translateY(-2px); filter:brightness(1.09); }
+.btn:active{ transform:translateY(4px); box-shadow:0 1px 0 var(--ouro-esc), 0 3px 0 var(--sombra); }
+.btn:focus-visible{ outline:3px solid var(--pergaminho); outline-offset:3px; }
+.btn.secundario{
+  background:var(--pedra); color:var(--pergaminho);
+  box-shadow:0 5px 0 #4c4437, 0 9px 0 var(--sombra);
+}
+.btn.perigo{
+  background:var(--vermelho); color:#f7e2d5;
+  box-shadow:0 5px 0 var(--vermelho-esc), 0 9px 0 var(--sombra);
+}
+.btn.pequeno{ font-size:10px; padding:10px 14px; box-shadow:0 4px 0 var(--ouro-esc), 0 7px 0 var(--sombra); }
+.btn:disabled{ filter:grayscale(.75) brightness(.72); cursor:not-allowed; transform:none; }
+
+/* ---------- painel de pedra/pergaminho ---------- */
+.painel{
+  background:var(--painel);
+  border:3px solid var(--borda);
+  box-shadow:inset 0 0 0 2px #17110a, 0 10px 0 var(--sombra);
+  padding:18px;
+  position:relative;
+}
+.painel::after{
+  content:'';
+  position:absolute; inset:5px;
+  border:1px dashed rgba(233,215,168,.16);
+  pointer-events:none;
+}
+.painel .selo{
+  position:absolute; top:-13px; left:16px;
+  background:var(--ouro); color:#2a1c0c;
+  font-family:'Press Start 2P'; font-size:9px; letter-spacing:2px;
+  padding:5px 10px; border:2px solid #2a1c0c;
+}
+
+/* ============================================================
+   CENA 1 — MENU PRINCIPAL
+   ============================================================ */
+#cena-menu .topo{
+  display:flex; align-items:flex-end; justify-content:space-between;
+  gap:16px; flex-wrap:wrap;
+  border-bottom:3px solid var(--borda);
+  padding-bottom:12px; margin-bottom:22px;
+}
+.brasao{
+  width:74px; height:74px; flex:0 0 auto;
+  background:linear-gradient(160deg, var(--ouro), var(--ouro-esc));
+  border:3px solid #2a1c0c;
+  box-shadow:0 6px 0 var(--sombra);
+  display:grid; place-items:center;
+  clip-path:polygon(50% 0, 100% 22%, 100% 78%, 50% 100%, 0 78%, 0 22%);
+}
+.brasao span{
+  font-family:'Press Start 2P'; font-size:22px; color:#2a1c0c;
+}
+.menu-grid{
+  display:grid;
+  grid-template-columns:1.25fr .85fr;
+  gap:20px;
+  align-items:start;
+}
+.menu-hero{ padding:26px 22px 30px; overflow:hidden; }
+.menu-hero .chamada{
+  font-family:'Press Start 2P'; font-size:clamp(24px, 5vw, 46px);
+  line-height:1.35; color:var(--pergaminho);
+  text-shadow:4px 4px 0 var(--sombra), 8px 8px 0 rgba(242,177,52,.18);
+}
+.menu-hero .chamada .ouro{ color:var(--ouro); }
+.menu-hero .historia{
+  margin:18px 0 22px; max-width:52ch;
+  font-size:22px; color:var(--texto-fraco);
+  border-left:4px solid var(--ouro-esc); padding-left:14px;
+}
+.menu-acoes{ display:flex; flex-wrap:wrap; gap:12px; }
+.menu-lateral{ display:grid; gap:16px; }
+.stat-linha{
+  display:flex; justify-content:space-between; align-items:center;
+  padding:9px 4px; border-bottom:2px dotted rgba(233,215,168,.18);
+  font-size:20px;
+}
+.stat-linha:last-child{ border-bottom:0; }
+.stat-linha b{ font-family:'Press Start 2P'; font-size:12px; color:var(--ouro); }
+.faixa-trofeus{
+  height:16px; background:#17110a; border:2px solid var(--borda);
+  margin:10px 0 6px; position:relative; overflow:hidden;
+}
+.faixa-trofeus i{
+  display:block; height:100%;
+  background:repeating-linear-gradient(90deg, var(--ouro) 0 10px, var(--ouro-esc) 10px 20px);
+  transition:width .5s ease;
+}
+.arena-atual{
+  display:flex; align-items:center; gap:12px; margin-top:6px;
+}
+.arena-atual .pin{
+  width:44px; height:44px; background:var(--azul); border:3px solid #2a1c0c;
+  box-shadow:0 4px 0 var(--sombra); display:grid; place-items:center;
+  font-family:'Press Start 2P'; font-size:12px; color:#dceaff;
+}
+
+/* decoração de canto */
+.linha-ornamento{
+  display:flex; align-items:center; gap:10px; margin:26px 0 10px;
+  color:var(--texto-fraco); letter-spacing:3px;
+  font-family:'Press Start 2P'; font-size:9px; text-transform:uppercase;
+}
+.linha-ornamento::before, .linha-ornamento::after{
+  content:''; height:3px; flex:1;
+  background:repeating-linear-gradient(90deg, var(--borda) 0 8px, transparent 8px 16px);
+}
+
+/* ============================================================
+   CENA 2 — SELEÇÃO DE CARTAS
+   ============================================================ */
+.cabecalho{
+  display:flex; justify-content:space-between; align-items:center;
+  gap:14px; flex-wrap:wrap; margin-bottom:18px;
+}
+.baralho-slots{
+  display:flex; gap:10px; flex-wrap:wrap; margin:14px 0 20px;
+}
+.slot{
+  width:112px; min-height:118px;
+  background:var(--painel-alto); border:3px solid var(--borda);
+  box-shadow:0 5px 0 var(--sombra);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:6px; padding:8px 6px; text-align:center; position:relative;
+  cursor:pointer;
+  transition:transform .12s ease, border-color .2s ease;
+}
+.slot:hover{ transform:translateY(-3px); border-color:var(--ouro); }
+.slot.vazio{
+  border-style:dashed; color:var(--texto-fraco); cursor:default;
+  background:repeating-linear-gradient(45deg, #20180f 0 10px, #241b12 10px 20px);
+}
+.slot .nome{ font-family:'Press Start 2P'; font-size:8px; line-height:1.5; color:var(--texto); }
+.slot canvas{ image-rendering:pixelated; }
+.slot .remover{
+  position:absolute; top:-9px; right:-9px;
+  width:22px; height:22px; background:var(--vermelho); color:#fff;
+  border:2px solid #2a1c0c; font-family:'Press Start 2P'; font-size:9px;
+  display:grid; place-items:center;
+}
+
+.grade-cartas{
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(178px, 1fr));
+  gap:14px;
+}
+.carta-breve{
+  background:var(--painel); border:3px solid var(--borda);
+  box-shadow:0 6px 0 var(--sombra);
+  padding:12px 12px 14px; text-align:left; cursor:pointer;
+  display:flex; flex-direction:column; gap:8px; position:relative;
+  font-family:'VT323'; color:var(--texto);
+  transition:transform .12s ease, border-color .18s ease, box-shadow .12s ease;
+}
+.carta-breve:hover{ transform:translateY(-4px); border-color:var(--ouro); }
+.carta-breve.no-baralho{ border-color:var(--azul); background:#1e2c3d; }
+.carta-breve.no-baralho::before{
+  content:'NO BARALHO'; position:absolute; top:8px; right:8px;
+  font-family:'Press Start 2P'; font-size:7px; color:#bcd8f5; letter-spacing:1px;
+}
+.carta-breve.trancada{ filter:grayscale(.85) brightness(.62); cursor:not-allowed; }
+.carta-breve.trancada:hover{ transform:none; border-color:var(--borda); }
+.carta-breve canvas{ image-rendering:pixelated; background:#17110a; border:2px solid var(--borda); }
+.carta-breve .topo-cartao{ display:flex; align-items:center; gap:10px; }
+.carta-breve .custo{
+  position:absolute; top:8px; left:8px;
+  width:26px; height:26px; background:var(--ouro); color:#2a1c0c;
+  border:2px solid #2a1c0c; display:grid; place-items:center;
+  font-family:'Press Start 2P'; font-size:11px;
+}
+.carta-breve strong{ font-family:'Press Start 2P'; font-size:9px; line-height:1.6; }
+.carta-breve em{ font-size:18px; color:var(--texto-fraco); line-height:1.25; }
+
+.barra-acoes{
+  display:flex; gap:12px; flex-wrap:wrap; margin-top:22px;
+  align-items:center; justify-content:space-between;
+}
+.dica{ font-size:19px; color:var(--texto-fraco); }
+
+/* ============================================================
+   CENA 3 — BATALHA (canvas + HUD)
+   ============================================================ */
+#campo-wrap{
+  position:relative; width:100%;
+  border:4px solid #2a1c0c;
+  box-shadow:0 14px 0 var(--sombra), 0 0 0 3px var(--borda);
+  background:#101a10;
+  overflow:hidden;
+}
+#campo{
+  display:block; width:100%; height:auto;
+  image-rendering:pixelated;
+  touch-action:manipulation;
+}
+#hud-topo{
+  position:absolute; top:0; left:0; right:0;
+  display:flex; justify-content:space-between; align-items:flex-start;
+  gap:10px; padding:10px 12px;
+  background:linear-gradient(180deg, rgba(10,7,5,.82), rgba(10,7,5,0));
+  pointer-events:none;
+}
+#hud-topo .lado{ display:flex; flex-direction:column; gap:6px; min-width:120px; }
+#hud-topo .lado.inimigo{ align-items:flex-start; }
+#hud-topo .lado.jogador{ align-items:flex-end; }
+.torre-hp{ display:flex; align-items:center; gap:7px; }
+.torre-hp .rotulo{
+  font-family:'Press Start 2P'; font-size:8px; color:var(--pergaminho);
+  text-shadow:2px 2px 0 var(--sombra);
+}
+.torre-hp .barra{
+  width:110px; height:12px; background:#17110a;
+  border:2px solid var(--borda); overflow:hidden;
+}
+.torre-hp .barra i{ display:block; height:100%; transition:width .25s ease; }
+.torre-hp.inimigo .barra i{ background:var(--vermelho); }
+.torre-hp.jogador .barra i{ background:var(--azul); }
+
+#hud-timer{
+  font-family:'Press Start 2P'; font-size:20px; color:var(--pergaminho);
+  background:rgba(10,7,5,.78); border:3px solid var(--borda);
+  padding:8px 12px; text-shadow:2px 2px 0 var(--sombra);
+}
+#hud-timer.alerta{ color:#ff8a6a; animation:pisca 1s steps(2) infinite; }
+@keyframes pisca{ 50%{ opacity:.55; } }
+
+#hud-mao{
+  position:absolute; left:0; right:0; bottom:0;
+  padding:10px 12px 12px;
+  background:linear-gradient(0deg, rgba(10,7,5,.92) 30%, rgba(10,7,5,0));
+  display:flex; flex-direction:column; gap:8px; align-items:center;
+}
+#elixir-wrap{
+  width:min(560px, 92%); display:flex; align-items:center; gap:10px;
+}
+#elixir-barra{
+  flex:1; height:18px; background:#17110a; border:2px solid var(--borda);
+  overflow:hidden; position:relative;
+}
+#elixir-fill{
+  height:100%; width:50%;
+  background:repeating-linear-gradient(90deg, #b06bd8 0 12px, #8a45b4 12px 24px);
+  transition:width .18s linear;
+}
+#elixir-barra::after{
+  content:''; position:absolute; inset:0;
+  background:repeating-linear-gradient(90deg, transparent 0 10%, rgba(10,7,5,.8) 10% 10.8%);
+  pointer-events:none;
+}
+#elixir-num{
+  font-family:'Press Start 2P'; font-size:14px; color:#d9b7f2; min-width:26px; text-align:center;
+}
+#mao{ display:flex; gap:10px; align-items:flex-end; justify-content:center; flex-wrap:wrap; }
+.carta-mao{
+  width:96px; background:var(--painel); border:3px solid var(--borda);
+  box-shadow:0 5px 0 var(--sombra);
+  padding:6px 5px 7px; cursor:pointer; text-align:center;
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+  position:relative;
+  transition:transform .12s ease, border-color .15s ease, filter .2s ease;
+}
+.carta-mao:hover{ transform:translateY(-6px); border-color:var(--ouro); }
+.carta-mao canvas{ image-rendering:pixelated; background:#17110a; border:2px solid var(--borda); }
+.carta-mao .nome{
+  font-family:'Press Start 2P'; font-size:7px; line-height:1.5; color:var(--texto);
+}
+.carta-mao .custo{
+  position:absolute; top:-9px; left:-9px;
+  width:24px; height:24px; background:#b06bd8; color:#1b0f26;
+  border:2px solid #2a1c0c; display:grid; place-items:center;
+  font-family:'Press Start 2P'; font-size:10px;
+}
+.carta-mao .elixir-mini{
+  width:100%; height:5px; background:#17110a; border:1px solid var(--borda);
+}
+.carta-mao .elixir-mini i{ display:block; height:100%; background:#b06bd8; }
+.carta-mao.selecionada{
+  border-color:var(--ouro); transform:translateY(-10px);
+  box-shadow:0 6px 0 var(--sombra), 0 0 0 3px rgba(242,177,52,.35);
+}
+.carta-mao.desabilitada{ filter:grayscale(.7) brightness(.62); }
+
+#proxima-carta{
+  display:flex; align-items:center; gap:8px;
+  font-family:'Press Start 2P'; font-size:8px; color:var(--texto-fraco);
+  background:rgba(10,7,5,.7); border:2px solid var(--borda); padding:5px 9px;
+}
+#proxima-carta canvas{ image-rendering:pixelated; border:2px solid var(--borda); background:#17110a; }
+
+#btn-pausa{
+  position:absolute; top:10px; left:50%; transform:translateX(-50%);
+  display:none;
+}
+
+#painel-pausa{
+  position:absolute; inset:0; z-index:20;
+  background:rgba(10,7,5,.86);
+  display:none; flex-direction:column; align-items:center; justify-content:center;
+  gap:16px; text-align:center; padding:20px;
+}
+#painel-pausa.aberto{ display:flex; animation:fadeUp .25s ease both; }
+#painel-pausa h2{ color:var(--ouro); text-shadow:3px 3px 0 var(--sombra); }
+
+#dica-campo{
+  position:absolute; left:12px; bottom:112px;
+  background:rgba(10,7,5,.72); border:2px solid var(--borda);
+  padding:6px 10px; font-size:18px; color:var(--pergaminho);
+  pointer-events:none; max-width:46%;
+}
+
+/* ============================================================
+   CENA 4 — RESULTADO
+   ============================================================ */
+#cena-resultado .res-cartao{
+  text-align:center; padding:34px 22px 30px;
+  background:
+    linear-gradient(180deg, rgba(242,177,52,.10), transparent 45%),
+    var(--painel);
+}
+#res-titulo{
+  font-family:'Press Start 2P';
+  font-size:clamp(22px, 5vw, 42px);
+  text-shadow:4px 4px 0 var(--sombra);
+}
+#res-titulo.vitoria{ color:var(--ouro); }
+#res-titulo.derrota{ color:var(--vermelho); }
+#res-titulo.empate{ color:var(--pergaminho); }
+#res-trofeus{
+  font-family:'Press Start 2P'; font-size:clamp(26px, 6vw, 52px);
+  margin:18px 0 6px;
+}
+#res-trofeus.pos{ color:#8fe07a; }
+#res-trofeus.neg{ color:#ff8a6a; }
+.res-grade{
+  display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));
+  gap:12px; margin:22px 0 6px;
+}
+.res-item{
+  background:#1c150d; border:2px solid var(--borda); padding:12px 10px;
+}
+.res-item b{ display:block; font-family:'Press Start 2P'; font-size:10px; color:var(--ouro); margin-bottom:8px; }
+.res-item span{ font-size:24px; color:var(--texto); }
+#res-desbloqueio{
+  margin:16px auto 0; max-width:520px;
+  background:#20301c; border:2px solid #4c7c34; color:#c9f0b0;
+  padding:12px 14px; font-size:20px;
+}
+.barra-proximo{ margin:20px auto 8px; max-width:520px; }
+.barra-proximo .faixa{
+  height:20px; background:#17110a; border:2px solid var(--borda); overflow:hidden;
+}
+.barra-proximo .faixa i{
+  display:block; height:100%;
+  background:repeating-linear-gradient(90deg, var(--ouro) 0 12px, var(--ouro-esc) 12px 24px);
+  transition:width .8s ease;
+}
+
+/* ============================================================
+   MODAL (ajuda / arenas)
+   ============================================================ */
+#modal{
+  position:fixed; inset:0; z-index:500;
+  background:rgba(10,7,5,.82);
+  display:none; align-items:center; justify-content:center; padding:16px;
+}
+#modal.aberto{ display:flex; }
+#modal-caixa{
+  width:min(680px, 100%); max-height:82vh; overflow:auto;
+  background:var(--painel); border:3px solid var(--borda);
+  box-shadow:0 16px 0 var(--sombra);
+  padding:24px 22px;
+}
+#modal-caixa h2{ color:var(--ouro); margin-bottom:14px; }
+#modal-corpo{ color:var(--texto-fraco); font-size:20px; }
+#modal-corpo li{ margin:8px 0 8px 18px; }
+#modal-corpo .arena-linha{
+  display:flex; justify-content:space-between; gap:12px;
+  border-bottom:2px dotted rgba(233,215,168,.16); padding:9px 2px;
+}
+#modal-corpo .arena-linha.atual{ color:var(--ouro); }
+#modal-fechar{ margin-top:18px; }
+
+/* ============================================================
+   RESPONSIVO / ACESSIBILIDADE
+   ============================================================ */
+@media (max-width: 860px){
+  .menu-grid{ grid-template-columns:1fr; }
+  #hud-topo .torre-hp .barra{ width:74px; }
+  #hud-timer{ font-size:15px; padding:6px 9px; }
+  .carta-mao{ width:78px; }
+  .carta-mao .nome{ font-size:6px; }
+  #dica-campo{ display:none; }
+}
+@media (max-width: 520px){
+  body{ font-size:19px; }
+  .btn{ font-size:10px; padding:12px 14px; }
+  .slot{ width:92px; min-height:104px; }
+  .carta-mao{ width:68px; }
+  .carta-mao canvas{ width:44px; height:44px; }
+  #elixir-wrap{ width:96%; }
+}
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration:.01ms !important; transition-duration:.01ms !important; }
+}
+.visually-hidden{
+  position:absolute; width:1px; height:1px; overflow:hidden;
+  clip:rect(0 0 0 0); white-space:nowrap;
+}
+</style>
+</head>
+
+<body>
+
+<!-- ============================================================
+     BLOCO G.1b — CSS complementar (composição e avisos de batalha)
+     ============================================================ -->
+<style>
+#cena-batalha{ max-width:660px; width:100%; margin: auto; }
+.aviso-batalha{
+  position:absolute; left:50%; top:20%; transform:translateX(-50%);
+  background:rgba(10,7,5,.88); border:3px solid var(--ouro);
+  padding:16px 22px; text-align:center; z-index:15; pointer-events:none;
+  box-shadow:0 10px 0 var(--sombra);
+  animation:fadeUp .35s ease both;
+}
+.aviso-batalha b{
+  display:block; font-family:'Press Start 2P'; font-size:15px;
+  color:var(--ouro); text-shadow:3px 3px 0 var(--sombra); margin-bottom:8px;
+}
+.aviso-batalha span{ font-size:20px; color:var(--pergaminho); }
+#erro-save{ display:none; margin-top:10px; font-size:18px; color:#ff8a6a; }
+</style>
+
+<!-- CENA 1 — MENU PRINCIPAL -->
+<!-- BLOCO 1.1 — estrutura do menu -->
+<section id="cena-menu" class="cena ativa">
+
+  <div class="topo">
+    <div style="display:flex; align-items:center; gap:16px;">
+      <div class="brasao"><span>CP</span></div>
+      <div>
+        <h1>Coroa de Palha</h1>
+        <p style="letter-spacing:3px; font-size:17px;">TORNEIO DE MEGA CARTAS DO REINO</p>
+      </div>
+    </div>
+    <div style="text-align:right;">
+      <h3>Troféus</h3>
+      <div class="pixel" id="menu-trofeus" style="font-size:24px; color:var(--ouro);">0</div>
+    </div>
+  </div>
+
+  <div class="menu-grid">
+    <div class="painel menu-hero">
+      <div class="selo">CÓDICE DO TORNEIO</div>
+      <div class="chamada">Um camponês.<br>Uma <span class="ouro">coroa</span>.<br>Seis arenas.</div>
+      <p class="historia">
+        Você é só um camponês com palha na cabeça — mas o rei decretou que quem vencer o
+        Torneio de Mega Cartas herdará a coroa. Monte seu baralho, atravesse o rio,
+        derrube as torres e prove que um rei não nasce pronto.
+      </p>
+      <div class="menu-acoes">
+        <button class="btn" id="btn-jogar">Jogar</button>
+        <button class="btn secundario" id="btn-baralho">Baralho</button>
+        <button class="btn secundario" id="btn-ajuda">Como jogar</button>
+      </div>
+    </div>
+
+    <div class="menu-lateral">
+      <div class="painel">
+        <div class="selo">CARREIRA</div>
+        <div class="stat-linha"><span>Vitórias</span><b id="menu-vitorias">0</b></div>
+        <div class="stat-linha"><span>Derrotas</span><b id="menu-derrotas">0</b></div>
+        <div class="stat-linha"><span>Empates</span><b id="menu-empates">0</b></div>
+        <div class="stat-linha"><span>Recorde de troféus</span><b id="menu-recorde">0</b></div>
+        <div class="stat-linha"><span>Arena atual</span><b id="menu-arena">1</b></div>
+
+        <div class="arena-atual">
+          <div class="pin" id="menu-arena-pin">1</div>
+          <div style="flex:1;">
+            <div class="pixel" id="menu-arena-nome" style="font-size:10px;">Praça da Vila</div>
+            <div class="stat-linha" style="border:0; padding:5px 0;">
+              <span>Próxima arena</span><b id="menu-prox">—</b>
+            </div>
+          </div>
+        </div>
+
+        <div class="faixa-trofeus"><i id="menu-faixa" style="width:0%;"></i></div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+          <button class="btn pequeno secundario" id="btn-arenas">Ver arenas</button>
+          <button class="btn pequeno secundario" id="btn-som">Som: ligado</button>
+          <button class="btn pequeno perigo" id="btn-reset">Zerar progresso</button>
+        </div>
+        <div id="erro-save">Não foi possível salvar o progresso neste navegador.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="linha-ornamento">Que os dados do destino rollem</div>
+</section>
+
+
+<!-- CENA 2 — SELEÇÃO DE CARTAS -->
+<!-- BLOCO 2.1 — estrutura do baralho -->
+<section id="cena-baralho" class="cena">
+
+  <div class="cabecalho">
+    <div>
+      <h2>Monte seu baralho</h2>
+      <p>Escolha até 8 cartas. Elas entram em batalha em ciclo fixo.</p>
+    </div>
+    <button class="btn pequeno secundario" id="btn-voltar-menu">← Voltar</button>
+  </div>
+
+  <div class="painel">
+    <div class="selo">BARALHO ATUAL</div>
+    <div class="baralho-slots" id="baralho-slots"></div>
+    <h3>Cartas do torneio</h3>
+    <div class="grade-cartas" id="grade-cartas"></div>
+  </div>
+
+  <div class="barra-acoes">
+    <div class="dica" id="baralho-dica">Clique em uma carta para adicionar; clique no slot para remover.</div>
+    <button class="btn" id="btn-batalha">Ir para a batalha →</button>
+  </div>
+</section>
+
+
+<!-- CENA 3 — BATALHA -->
+<!-- BLOCO 3.1 — estrutura da área de jogo -->
+<section id="cena-batalha" class="cena">
+
+  <div class="cabecalho" style="margin-bottom:12px;">
+    <div>
+      <h2 id="btl-arena-nome">Praça da Vila</h2>
+      <p id="btl-subtitulo">Camponês (você) vs Guarda da Vila</p>
+    </div>
+    <button class="btn pequeno secundario" id="btn-abandonar">Abandonar</button>
+  </div>
+
+  <div id="campo-wrap">
+    <canvas id="campo" width="480" height="760" aria-label="Campo de batalha"></canvas>
+
+    <!-- HUD de torres -->
+    <div id="hud-topo">
+      <div class="lado inimigo">
+        <div class="torre-hp inimigo"><span class="rotulo">REI</span><div class="barra"><i id="hp-rei-inimigo" style="width:100%;"></i></div></div>
+        <div class="torre-hp inimigo"><span class="rotulo">T.E</span><div class="barra"><i id="hp-te-inimigo" style="width:100%;"></i></div></div>
+        <div class="torre-hp inimigo"><span class="rotulo">T.D</span><div class="barra"><i id="hp-td-inimigo" style="width:100%;"></i></div></div>
+      </div>
+
+      <div id="hud-timer">3:00</div>
+
+      <div class="lado jogador">
+        <div class="torre-hp jogador"><span class="rotulo">REI</span><div class="barra"><i id="hp-rei-jogador" style="width:100%;"></i></div></div>
+        <div class="torre-hp jogador"><span class="rotulo">T.E</span><div class="barra"><i id="hp-te-jogador" style="width:100%;"></i></div></div>
+        <div class="torre-hp jogador"><span class="rotulo">T.D</span><div class="barra"><i id="hp-td-jogador" style="width:100%;"></i></div></div>
+      </div>
+    </div>
+
+    <button class="btn pequeno secundario" id="btn-pausa" style="top:10px; left:auto; right:12px; transform:none;">Pausa</button>
+
+    <div id="dica-campo">Escolha uma carta da mão e toque no seu lado do campo.</div>
+
+    <!-- Mão do jogador + elixir -->
+    <div id="hud-mao">
+      <div id="proxima-carta">
+        <span>PRÓXIMA</span>
+        <canvas id="proxima-sprite" width="40" height="40"></canvas>
+        <span id="proxima-nome">—</span>
+      </div>
+      <div id="elixir-wrap">
+        <div id="elixir-num">5</div>
+        <div id="elixir-barra"><div id="elixir-fill" style="width:50%;"></div></div>
+        <div class="pixel" style="font-size:9px; color:#d9b7f2;">ELIXIR</div>
+      </div>
+      <div id="mao"></div>
+    </div>
+
+    <!-- Painel de pausa -->
+    <div id="painel-pausa">
+      <h2>Pausado</h2>
+      <p>A batalha aguarda seu comando, camponês.</p>
+      <button class="btn" id="btn-continuar">Continuar</button>
+      <button class="btn secundario" id="btn-reiniciar">Reiniciar batalha</button>
+      <button class="btn perigo" id="btn-sair">Sair para o menu</button>
+    </div>
+  </div>
+</section>
+
+
+<!-- CENA 4 — RESULTADO -->
+<!-- BLOCO 4.1 — estrutura do resultado -->
+<section id="cena-resultado" class="cena">
+  <div class="painel res-cartao">
+    <div class="selo" id="res-selo">FIM DA BATALHA</div>
+    <h2 id="res-titulo" class="vitoria">Vitória!</h2>
+    <p id="res-subtitulo">A torre do rei desabou. O povo canta seu nome.</p>
+
+    <div id="res-trofeus" class="pos">+32</div>
+    <div class="pixel" style="font-size:10px; color:var(--texto-fraco);">TROFÉUS</div>
+
+    <div class="res-grade">
+      <div class="res-item"><b>TORRES</b><span id="res-torres">0 / 3</span></div>
+      <div class="res-item"><b>UNIDADES</b><span id="res-unidades">0</span></div>
+      <div class="res-item"><b>TEMPO</b><span id="res-tempo">0:00</span></div>
+      <div class="res-item"><b>TOTAL</b><span id="res-total">0</span></div>
+    </div>
+
+    <div id="res-desbloqueio" style="display:none;"></div>
+
+    <div class="barra-proximo">
+      <div style="display:flex; justify-content:space-between; gap:10px; font-size:18px; color:var(--texto-fraco);">
+        <span id="res-arena-agora">Praça da Vila</span>
+        <span id="res-arena-prox">Próxima: —</span>
+      </div>
+      <div class="faixa"><i id="res-faixa" style="width:0%;"></i></div>
+    </div>
+
+    <div class="menu-acoes" style="justify-content:center; margin-top:20px;">
+      <button class="btn" id="btn-revanche">Revanche</button>
+      <button class="btn secundario" id="btn-ir-baralho">Baralho</button>
+      <button class="btn secundario" id="btn-ir-menu">Menu principal</button>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     BLOCO G.2 — MODAL GLOBAL (ajuda / arenas)
+     ============================================================ -->
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+  <div id="modal-caixa">
+    <h2 id="modal-titulo">Como jogar</h2>
+    <div id="modal-corpo"></div>
+    <button class="btn" id="modal-fechar">Fechar</button>
+  </div>
+</div>
+
+
+<script>
+/* ============================================================
+   BLOCO G.3 — DADOS DO JOGO (arenas e cartas)
+   ============================================================ */
+
+const ARENAS = [
+  { nome:'Praça da Vila',   trofeus:0,   cor:'#5a8f34', inimigo:'Guarda da Vila' },
+  { nome:'Bosque Sombrio',  trofeus:25,  cor:'#41702c', inimigo:'Batedor do Rei' },
+  { nome:'Ponte de Ferro',  trofeus:60,  cor:'#6b5a3c', inimigo:'Cavaleiro Negro' },
+  { nome:'Cripta Real',     trofeus:105, cor:'#57496b', inimigo:'Necromante Real' },
+  { nome:'Muralha do Rei',  trofeus:160, cor:'#7b6f5c', inimigo:'General da Coroa' },
+  { nome:'Salão do Trono',  trofeus:225, cor:'#8a5f14', inimigo:'O Próprio Rei' }
+];
+
+/* Cartas: valores de vida/dano equilibrados para duelos de 3 minutos. */
+const CARTAS = [
+  { id:'campones', nome:'Camponês', custo:1, arena:0, classe:'cac',
+    vida:320, dano:70, alcance:16, vel:38, cadencia:1.0, contagem:1,
+    alvo:'tudo', atingeAr:false,
+    desc:'Barato e corajoso. Vai pra cima com a forquilha.' },
+
+  { id:'esqueletos', nome:'Esqueletos', custo:1, arena:0, classe:'cac',
+    vida:95, dano:45, alcance:14, vel:56, cadencia:0.9, contagem:3,
+    alvo:'tudo', atingeAr:false,
+    desc:'Três ossudos apressados. Cercam bem em bando.' },
+
+  { id:'arqueiro', nome:'Arqueiro', custo:2, arena:0, classe:'dist',
+    vida:260, dano:55, alcance:118, vel:40, cadencia:1.1, contagem:1,
+    alvo:'tudo', atingeAr:true,
+    desc:'Flechas certeiras que alcançam inimigos voadores.' },
+
+  { id:'goblins', nome:'Goblins', custo:2, arena:0, classe:'cac',
+    vida:150, dano:58, alcance:14, vel:64, cadencia:0.85, contagem:3,
+    alvo:'tudo', atingeAr:false,
+    desc:'Rápidos, barulhentos e perigosos em grupo.' },
+
+  { id:'cavaleiro', nome:'Cavaleiro', custo:3, arena:0, classe:'cac',
+    vida:800, dano:115, alcance:18, vel:34, cadencia:1.2, contagem:1,
+    alvo:'tudo', atingeAr:false,
+    desc:'Armadura pesada e espada honesta.' },
+
+  { id:'ariete', nome:'Aríete', custo:3, arena:0, classe:'cac',
+    vida:540, dano:190, alcance:16, vel:74, cadencia:1.6, contagem:1,
+    alvo:'construcoes', atingeAr:false,
+    desc:'Ignora tropas e corre para derrubar torres.' },
+
+  { id:'mago', nome:'Mago', custo:4, arena:0, classe:'dist',
+    vida:330, dano:95, alcance:128, vel:32, cadencia:1.4, contagem:1,
+    alvo:'tudo', atingeAr:true, splash:52,
+    desc:'Bolas de fogo que atingem todos ao redor do alvo.' },
+
+  { id:'bola-de-fogo', nome:'Bola de Fogo', custo:4, arena:0, classe:'magia',
+    dano:330, raio:82,
+    desc:'Magia lançada direto no campo: incendeia a área.' },
+
+  { id:'gigante', nome:'Gigante', custo:5, arena:1, classe:'cac',
+    vida:2200, dano:165, alcance:18, vel:24, cadencia:1.6, contagem:1,
+    alvo:'construcoes', atingeAr:false,
+    desc:'Montanha de músculos que só tem olhos para torres.' },
+
+  { id:'dragao', nome:'Dragão', custo:4, arena:2, classe:'voador',
+    vida:640, dano:90, alcance:105, vel:48, cadencia:1.3, contagem:1,
+    alvo:'tudo', atingeAr:true, splash:48,
+    desc:'Voa por cima do rio e cospe fogo em área.' },
+
+  { id:'guarda-real', nome:'Guarda Real', custo:5, arena:3, classe:'cac',
+    vida:1450, dano:225, alcance:20, vel:32, cadencia:1.4, contagem:1,
+    alvo:'tudo', atingeAr:false,
+    desc:'O melhor cavaleiro do reino. Quase imbatível corpo a corpo.' },
+
+  { id:'cavaleiro-fantasma', nome:'Cav. Fantasma', custo:4, arena:4, classe:'voador',
+    vida:430, dano:155, alcance:16, vel:62, cadencia:1.0, contagem:1,
+    alvo:'tudo', atingeAr:true,
+    desc:'Espectro de elite que cruza o rio sem tocar a ponte.' },
+
+  { id:'dragao-real', nome:'Dragão Real', custo:6, arena:5, classe:'voador',
+    vida:1600, dano:145, alcance:118, vel:38, cadencia:1.5, contagem:1,
+    alvo:'tudo', atingeAr:true, splash:68,
+    desc:'A arma definitiva do torneio: chuva de fogo.' }
+];
+
+const CARTAS_POR_ID = {};
+CARTAS.forEach(function(c){ CARTAS_POR_ID[c.id] = c; });
+
+/* Deck padrão: exatamente as 8 cartas da arena inicial. */
+const DECK_PADRAO = ['campones','esqueletos','arqueiro','goblins','cavaleiro','ariete','mago','bola-de-fogo'];
+
+/* Deck da IA por dificuldade (as duas primeiras cartas são trocadas em arenas altas). */
+const DECK_IA = ['esqueletos','arqueiro','goblins','cavaleiro','mago','bola-de-fogo','gigante','campones'];
+
+
+/* ============================================================
+   BLOCO G.4 — ESTADO, PROGRESSÃO E SALVAMENTO
+   ============================================================ */
+
+const CHAVE_SAVE = 'coroa-de-palha-v1';
+const TAMANHO_DECK = 8;
+
+const PADRAO = {
+  trofeus: 0,
+  recorde: 0,
+  vitorias: 0,
+  derrotas: 0,
+  empates: 0,
+  somLigado: true,
+  baralho: DECK_PADRAO.slice()
+};
+
+let ESTADO = Object.assign({}, PADRAO, lerSave());
+let CENA_ATUAL = 'menu';
+
+function lerSave(){
+  try{
+    const bruto = localStorage.getItem(CHAVE_SAVE);
+    const dados = bruto ? JSON.parse(bruto) : {};
+    /* sanitização: baralho sempre válido */
+    if(!Array.isArray(dados.baralho)) dados.baralho = DECK_PADRAO.slice();
+    dados.baralho = dados.baralho.filter(function(id){ return !!CARTAS_POR_ID[id]; });
+    if(typeof dados.trofeus !== 'number' || isNaN(dados.trofeus)) dados.trofeus = 0;
+    return dados;
+  }catch(e){
+    return {};
+  }
+}
+
+function salvarProgresso(){
+  try{
+    localStorage.setItem(CHAVE_SAVE, JSON.stringify(ESTADO));
+    document.getElementById('erro-save').style.display = 'none';
+  }catch(e){
+    document.getElementById('erro-save').style.display = 'block';
+  }
+}
+
+function indiceArenaAtual(){
+  let idx = 0;
+  for(let i = 0; i < ARENAS.length; i++){
+    if(ESTADO.trofeus >= ARENAS[i].trofeus) idx = i;
+  }
+  return idx;
+}
+function arenaAtual(){ return ARENAS[indiceArenaAtual()]; }
+function proximaArena(){ return ARENAS[indiceArenaAtual() + 1] || null; }
+
+function cartasDesbloqueadas(){
+  const limite = indiceArenaAtual();
+  return CARTAS.filter(function(c){ return c.arena <= limite; });
+}
+
+function fmtTempo(seg){
+  const s = Math.max(0, Math.floor(seg));
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}
+
+
+/* ============================================================
+   BLOCO G.5 — ÁUDIO (sintetizador WebAudio, sem arquivos externos)
+   ============================================================ */
+
+const AUDIO = {
+  ctx: null,
+  ligado: true,
+
+  init: function(){
+    if(!this.ctx){
+      try{
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if(AC) this.ctx = new AC();
+      }catch(e){ this.ctx = null; }
+    }
+    if(this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+  },
+
+  tom: function(freq, dur, tipo, vol, slide){
+    if(!this.ligado || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = tipo || 'square';
+    osc.frequency.setValueAtTime(freq, t);
+    if(slide) osc.frequency.linearRampToValueAtTime(Math.max(30, freq + slide), t + dur);
+    g.gain.setValueAtTime(vol || 0.06, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(g); g.connect(this.ctx.destination);
+    osc.start(t); osc.stop(t + dur + 0.02);
+  },
+
+  som: function(nome){
+    if(!this.ligado) return;
+    const self = this;
+    switch(nome){
+      case 'clique':    this.tom(520, 0.07, 'square', 0.05); break;
+      case 'selecionar':this.tom(680, 0.08, 'square', 0.05); break;
+      case 'invocar':   this.tom(300, 0.16, 'triangle', 0.09, 220); break;
+      case 'acerto':    this.tom(180, 0.07, 'square', 0.05, -60); break;
+      case 'morte':     this.tom(240, 0.16, 'sawtooth', 0.05, -160); break;
+      case 'torre':     this.tom(120, 0.4, 'sawtooth', 0.11, -70); break;
+      case 'magia':     this.tom(520, 0.35, 'sawtooth', 0.09, -320); break;
+      case 'elixa':
+        this.tom(440, 0.09, 'triangle', 0.03);
+        setTimeout(function(){ self.tom(660, 0.09, 'triangle', 0.03); }, 90);
+        break;
+      case 'vitoria':
+        [392, 494, 587, 784].forEach(function(f, i){
+          setTimeout(function(){ self.tom(f, 0.22, 'square', 0.07); }, i * 150);
+        });
+        break;
+      case 'derrota':
+        [440, 392, 330, 220].forEach(function(f, i){
+          setTimeout(function(){ self.tom(f, 0.28, 'triangle', 0.07); }, i * 180);
+        });
+        break;
+    }
+  }
+};
+AUDIO.ligado = ESTADO.somLigado !== false;
+
+
+/* ============================================================
+   BLOCO G.6 — NAVEGAÇÃO DE CENAS, MODAL E UTILIDADES
+   ============================================================ */
+
+function mostrarCena(nome){
+  const cenas = document.querySelectorAll('.cena');
+  for(let i = 0; i < cenas.length; i++) cenas[i].classList.remove('ativa');
+  const alvo = document.getElementById('cena-' + nome);
+  if(alvo) alvo.classList.add('ativa');
+  CENA_ATUAL = nome;
+  window.scrollTo(0, 0);
+}
+
+function abrirModal(titulo, html){
+  document.getElementById('modal-titulo').textContent = titulo;
+  document.getElementById('modal-corpo').innerHTML = html;
+  document.getElementById('modal').classList.add('aberto');
+}
+function fecharModal(){
+  document.getElementById('modal').classList.remove('aberto');
+}
+function modalAberto(){
+  return document.getElementById('modal').classList.contains('aberto');
+}
+
+function el(tag, classe, texto){
+  const n = document.createElement(tag);
+  if(classe) n.className = classe;
+  if(texto !== undefined) n.textContent = texto;
+  return n;
+}
+
+
+/* ============================================================
+   BLOCO 1.2 — controles do menu
+   ============================================================ */
+
+function atualizarMenu(){
+  const ar = arenaAtual();
+  const idx = indiceArenaAtual();
+  const prox = proximaArena();
+
+  document.getElementById('menu-trofeus').textContent = ESTADO.trofeus;
+  document.getElementById('menu-vitorias').textContent = ESTADO.vitorias;
+  document.getElementById('menu-derrotas').textContent = ESTADO.derrotas;
+  document.getElementById('menu-empates').textContent = ESTADO.empates;
+  document.getElementById('menu-recorde').textContent = ESTADO.recorde;
+  document.getElementById('menu-arena').textContent = (idx + 1) + ' / ' + ARENAS.length;
+  document.getElementById('menu-arena-pin').textContent = (idx + 1);
+  document.getElementById('menu-arena-pin').style.background = ar.cor;
+  document.getElementById('menu-arena-nome').textContent = ar.nome;
+
+  const faixa = document.getElementById('menu-faixa');
+  if(prox){
+    const ini = ar.trofeus, fim = prox.trofeus;
+    const pct = Math.max(0, Math.min(100, ((ESTADO.trofeus - ini) / (fim - ini)) * 100));
+    faixa.style.width = pct + '%';
+    document.getElementById('menu-prox').textContent = prox.nome + ' (' + fim + ')';
+  }else{
+    faixa.style.width = '100%';
+    document.getElementById('menu-prox').textContent = 'MÁXIMO';
+  }
+}
+
+const AJUDA_HTML =
+  '<ul>' +
+  '<li><strong>Objetivo:</strong> destruir a <strong>torre do rei</strong> inimiga. Se o tempo acabar, vence quem derrubou mais torres.</li>' +
+  '<li><strong>Elixir:</strong> enche sozinho até 10. Cada carta consome elixir — gaste com sabedoria.</li>' +
+  '<li><strong>Como invocar:</strong> clique/toque em uma carta da mão e depois em qualquer ponto do <strong>seu lado</strong> do campo.</li>' +
+  '<li><strong>Ciclo de cartas:</strong> a carta usada vai para o fim da fila e a próxima entra na sua mão.</li>' +
+  '<li><strong>Teclado:</strong> 1–4 escolhe a carta, setas movem a mira, Espaço invoca, P ou Esc pausa.</li>' +
+  '<li><strong>Elixir dobrado:</strong> no último minuto a batalha o elixir enche em dobro.</li>' +
+  '<li><strong>Troféus:</strong> vitória +32, empate +6, derrota −14. Suba de arena para desbloquear novas cartas.</li>' +
+  '<li><strong>Cartas travadas</strong> aparecem escuras no baralho e são liberadas ao subir de arena.</li>' +
+  '</ul>';
+
+function abrirArenas(){
+  const idx = indiceArenaAtual();
+  let html = '<p>Quanto mais troféus, mais perto do trono. Cada arena libera cartas novas.</p><ul style="list-style:none; margin-top:10px;">';
+  for(let i = 0; i < ARENAS.length; i++){
+    const a = ARENAS[i];
+    const classe = (i === idx) ? 'arena-linha atual' : 'arena-linha';
+    const status = (i <= idx) ? 'Conquistada' : (a.trofeus + ' troféus');
+    const novas = CARTAS.filter(function(c){ return c.arena === i; })
+                        .map(function(c){ return c.nome; }).join(', ');
+    html += '<li class="' + classe + '"><span><strong>' + (i + 1) + '. ' + a.nome + '</strong>' +
+            (novas ? '<br><em style="font-size:17px;">Novas cartas: ' + novas + '</em>' : '') +
+            '</span><span>' + status + '</span></li>';
+  }
+  html += '</ul>';
+  abrirModal('Arenas do torneio', html);
+}
+
+document.getElementById('btn-jogar').addEventListener('click', function(){
+  AUDIO.init(); AUDIO.som('clique');
+  iniciarBatalha();
+});
+document.getElementById('btn-baralho').addEventListener('click', function(){
+  AUDIO.init(); AUDIO.som('clique');
+  mostrarCena('baralho');
+  renderBaralho();
+});
+document.getElementById('btn-ajuda').addEventListener('click', function(){
+  AUDIO.init(); AUDIO.som('clique');
+  abrirModal('Como jogar', AJUDA_HTML);
+});
+document.getElementById('btn-arenas').addEventListener('click', function(){
+  AUDIO.init(); AUDIO.som('clique');
+  abrirArenas();
+});
+document.getElementById('modal-fechar').addEventListener('click', function(){
+  AUDIO.som('clique');
+  fecharModal();
+});
+document.getElementById('modal').addEventListener('click', function(e){
+  if(e.target === this) fecharModal();
+});
+
+document.getElementById('btn-som').addEventListener('click', function(){
+  AUDIO.init();
+  AUDIO.ligado = !AUDIO.ligado;
+  ESTADO.somLigado = AUDIO.ligado;
+  salvarProgresso();
+  this.textContent = 'Som: ' + (AUDIO.ligado ? 'ligado' : 'desligado');
+  if(AUDIO.ligado) AUDIO.som('clique');
+});
+
+/* Zerar progresso com confirmação em dois cliques. */
+let resetArmado = false, resetTimer = null;
+document.getElementById('btn-reset').addEventListener('click', function(){
+  const botao = this;
+  if(!resetArmado){
+    resetArmado = true;
+    botao.textContent = 'Tem certeza?';
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(function(){
+      resetArmado = false;
+      botao.textContent = 'Zerar progresso';
+    }, 3200);
+    return;
+  }
+  clearTimeout(resetTimer);
+  resetArmado = false;
+  botao.textContent = 'Zerar progresso';
+  ESTADO = Object.assign({}, PADRAO);
+  ESTADO.baralho = DECK_PADRAO.slice();
+  AUDIO.ligado = true;
+  ESTADO.somLigado = true;
+  document.getElementById('btn-som').textContent = 'Som: ligado';
+  salvarProgresso();
+  atualizarMenu();
+  mostrarCena('menu');
+  abrirModal('Progresso zerado', '<p>Seu camponês voltou para a estaca zero. A coroa ainda está em disputa.</p>');
+});
+
+
+/* ============================================================
+   BLOCO G.10 — controles globais (teclado / modal)
+   ============================================================ */
+
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape'){
+    if(modalAberto()){ fecharModal(); return; }
+    if(CENA_ATUAL === 'batalha'){ alternarPausa(); return; }
+    if(CENA_ATUAL === 'baralho'){
+      mostrarCena('menu');
+      atualizarMenu();
+      return;
+    }
+  }
+});
+
+atualizarMenu();
+
+/* ============================================================
+   BLOCO G.7 — SPRITES PIXEL ART (ícones de cartas e unidades)
+   ============================================================ */
+
+function desenharSprite(ctx, id, cx, cy, s, corTime){
+  const g = s / 16;
+  const time = corTime || '#2f6fb2';
+
+  function px(gx, gy, gw, gh, cor){
+    ctx.fillStyle = cor;
+    ctx.fillRect(
+      Math.round(cx - s / 2 + gx * g),
+      Math.round(cy - s / 2 + gy * g),
+      Math.ceil(gw * g),
+      Math.ceil(gh * g)
+    );
+  }
+  function sombra(){ px(3, 14, 10, 1.3, 'rgba(0,0,0,0.32)'); }
+
+  switch(id){
+    case 'campones':
+      sombra();
+      px(6, 11, 1.6, 3, '#6b4a2b');
+      px(8.6, 11, 1.6, 3, '#6b4a2b');
+      px(5, 6, 6, 5.4, time);                                   // túnica do time
+      px(5.4, 2.4, 5.2, 1.3, '#e9c46a');                        // palha
+      px(6, 3.7, 4, 2.7, '#f2d3a0');                            // rosto
+      px(6.8, 4.6, 0.9, 0.9, '#2a1c0c');
+      px(8.4, 4.6, 0.9, 0.9, '#2a1c0c');
+      px(3.4, 6.6, 1.2, 4.4, '#8a5a2b');                        // forquilha
+      px(2.6, 6, 2.8, 1, '#c9c9c9');
+      break;
+
+    case 'esqueletos':
+      sombra();
+      px(6, 11, 1.4, 3, '#e8e4da');
+      px(8.6, 11, 1.4, 3, '#e8e4da');
+      px(5.8, 7.4, 4.4, 4, '#d8d2c4');
+      px(5.6, 3, 4.8, 4.4, '#f2eee2');                          // crânio
+      px(6.4, 4.6, 1.1, 1.1, '#2a1c0c');
+      px(8.5, 4.6, 1.1, 1.1, '#2a1c0c');
+      px(6.2, 8.6, 3.6, 0.7, '#8a8272');
+      px(6.2, 10, 3.6, 0.7, '#8a8272');
+      break;
+
+    case 'arqueiro':
+      sombra();
+      px(6, 11, 1.6, 3, '#5a4224');
+      px(8.6, 11, 1.6, 3, '#5a4224');
+      px(5, 6, 6, 5.4, time);
+      px(5.4, 2.2, 5.2, 1.7, '#3a2c1a');                        // capuz
+      px(6, 3.6, 4, 2.6, '#f2d3a0');
+      px(6.8, 4.5, 0.9, 0.9, '#2a1c0c');
+      px(8.4, 4.5, 0.9, 0.9, '#2a1c0c');
+      ctx.strokeStyle = '#c99a4e';
+      ctx.lineWidth = Math.max(1.4, g * 0.7);
+      ctx.beginPath();
+      ctx.arc(cx - s / 2 + 3.4 * g, cy - s / 2 + 8.4 * g, 2.6 * g, -Math.PI / 2, Math.PI / 2);
+      ctx.stroke();
+      px(3.2, 5.9, 0.5, 5, '#e8e4da');                          // corda do arco
+      break;
+
+    case 'goblins':
+      sombra();
+      px(6, 11, 1.5, 3, '#3d6b2a');
+      px(8.6, 11, 1.5, 3, '#3d6b2a');
+      px(5.2, 6.4, 5.6, 5, '#5fa03c');
+      px(5.8, 3, 4.4, 3.6, '#7cc24e');                          // cabeça
+      px(4.2, 3.8, 1.6, 1, '#7cc24e');                          // orelhas
+      px(10.2, 3.8, 1.6, 1, '#7cc24e');
+      px(6.6, 4.4, 1, 1, '#2a1c0c');
+      px(8.4, 4.4, 1, 1, '#2a1c0c');
+      px(7, 5.8, 2, 0.7, '#2a1c0c');
+      px(11, 6.4, 0.9, 3.6, '#c9c9c9');                         // adaga
+      break;
+
+    case 'cavaleiro':
+      sombra();
+      px(5.6, 11, 1.8, 3, '#4a4a52');
+      px(8.8, 11, 1.8, 3, '#4a4a52');
+      px(4.8, 5.6, 6.6, 5.8, '#8a8a96');                        // armadura
+      px(5.6, 2.4, 5, 3.6, '#a8a8b4');                          // elmo
+      px(6.4, 3.8, 3.6, 1.1, '#2a1c0c');                        // viseira
+      px(3, 6, 2.2, 4.2, time);                                 // escudo
+      px(3.5, 7, 1.2, 2.2, '#e9c46a');
+      px(11.2, 4, 0.9, 6.4, '#d8d8e0');                         // espada
+      px(10.6, 9.6, 2.2, 0.8, '#8a5a2b');
+      break;
+
+    case 'ariete':
+      sombra();
+      px(2.6, 7.2, 11, 4.6, '#8a5a2b');                         // tronco
+      px(1.2, 8, 2, 3, '#c9c9c9');                              // ponta de ferro
+      px(3.2, 11.6, 2, 2, '#4a3218');                           // rodas
+      px(11, 11.6, 2, 2, '#4a3218');
+      px(5, 5.4, 6, 1.4, '#6b4218');
+      px(6.4, 6.6, 3.2, 0.9, '#c99a4e');
+      break;
+
+    case 'mago':
+      sombra();
+      px(5.6, 11, 1.7, 3, '#4a2b6b');
+      px(8.8, 11, 1.7, 3, '#4a2b6b');
+      px(5, 6.2, 6.2, 5.2, '#7b4bb5');                          // manto
+      px(6, 3.4, 4, 2.6, '#f2d3a0');
+      px(5.2, 1, 5.6, 2.6, '#9a63d8');                          // chapéu pontudo
+      px(6.8, 4.6, 0.9, 0.9, '#2a1c0c');
+      px(8.4, 4.6, 0.9, 0.9, '#2a1c0c');
+      px(3.2, 5, 0.9, 7, '#8a5a2b');                            // cajado
+      px(2.5, 3.4, 2.3, 2.3, '#ffb14e');                        // orbe
+      break;
+
+    case 'bola-de-fogo':
+      px(5.4, 5.4, 5.2, 5.2, '#ff7a2f');
+      px(6.6, 6.6, 2.8, 2.8, '#ffd24e');
+      px(3.6, 8, 2, 2, '#ff9a3c');
+      px(10.4, 6, 2, 2, '#ff9a3c');
+      px(7.4, 2.8, 1.4, 2, '#ffd24e');
+      break;
+
+    case 'gigante':
+      sombra();
+      px(5, 11, 2, 3.2, '#6b4218');
+      px(9.2, 11, 2, 3.2, '#6b4218');
+      px(3.8, 5, 8.6, 6.4, '#d8a86a');                          // corpo enorme
+      px(5.2, 1.6, 5.8, 3.8, '#e9c49a');                        // cabeça
+      px(6, 3, 1, 1, '#2a1c0c');
+      px(9, 3, 1, 1, '#2a1c0c');
+      px(4, 9.6, 8.2, 1.2, '#6b4218');                          // cinto
+      px(2.4, 6.4, 1.6, 3.4, '#e9c49a');                        // punhos
+      px(12.2, 6.4, 1.6, 3.4, '#e9c49a');
+      break;
+
+    case 'dragao':
+      sombra();
+      px(4.2, 5.6, 7.6, 5.4, '#3f8f4e');                        // corpo
+      px(8.6, 2.6, 4, 3.4, '#4fae5e');                          // cabeça
+      px(11.6, 3.8, 1.8, 1.2, '#4fae5e');                       // focinho
+      px(9.6, 3.4, 1, 1, '#2a1c0c');
+      px(1.2, 3.4, 3.4, 4, time);                               // asa
+      px(2, 4.2, 2, 2.4, 'rgba(255,255,255,0.18)');
+      px(4.6, 11, 1.6, 2.2, '#2f6b3a');
+      px(8, 11, 1.6, 2.2, '#2f6b3a');
+      px(12.6, 8.6, 1.6, 1, '#3f8f4e');
+      break;
+
+    case 'guarda-real':
+      sombra();
+      px(5.4, 11, 1.8, 3, '#7a5a12');
+      px(8.8, 11, 1.8, 3, '#7a5a12');
+      px(4.6, 5.4, 6.8, 6, '#e0b23c');                          // armadura dourada
+      px(5.4, 2.2, 5.2, 3.6, '#f2c94c');
+      px(6.2, 3.6, 3.8, 1.1, '#2a1c0c');
+      px(4.4, 3.8, 7.2, 1.2, '#f2b134');                        // coroa
+      px(5.2, 2.4, 1, 1.2, '#f2b134');
+      px(10, 2.4, 1, 1.2, '#f2b134');
+      px(3, 6.4, 1.8, 4.4, time);                               // capa
+      px(11.2, 3.6, 0.9, 6.8, '#f2e6c8');                       // lança
+      break;
+
+    case 'cavaleiro-fantasma':
+      sombra();
+      ctx.globalAlpha = 0.82;
+      px(5, 5.6, 6.2, 6, '#8a63d8');
+      px(5.8, 2.6, 4.6, 3.4, '#a882f2');                        // capuz
+      px(6.6, 4.2, 1, 1.2, '#2a1c0c');
+      px(8.4, 4.2, 1, 1.2, '#2a1c0c');
+      px(4.4, 11, 7.4, 1.6, '#6b46b0');                         // cauda espectral
+      px(11.4, 5, 0.9, 5.2, '#d8c2ff');
+      ctx.globalAlpha = 1;
+      break;
+
+    case 'dragao-real':
+      sombra();
+      px(3.6, 5, 8.6, 6, '#c98f2e');                            // corpo dourado
+      px(8.4, 1.8, 4.4, 3.6, '#e0aa3c');
+      px(11.8, 3, 1.8, 1.2, '#e0aa3c');
+      px(9.4, 2.6, 1, 1, '#2a1c0c');
+      px(0.8, 2.6, 3.6, 4.6, '#f2c14e');                        // asas
+      px(5, 3.2, 1, 1.6, '#f2b134');                            // chifres
+      px(6.4, 2.4, 1, 1.6, '#f2b134');
+      px(4.4, 11, 1.8, 2.2, '#a8761e');
+      px(8.2, 11, 1.8, 2.2, '#a8761e');
+      px(12.8, 8.2, 1.8, 1, '#c98f2e');
+      break;
+
+    default:
+      px(5, 4, 6, 8, time);
+  }
+}
+
+/* Desenha o ícone de uma carta em um canvas pequeno (slots, HUD, grade). */
+function desenharIconeCarta(canvas, id, corTime){
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const s = Math.min(canvas.width, canvas.height) * 0.92;
+  desenharSprite(ctx, id, canvas.width / 2, canvas.height / 2, s, corTime);
+}
+
+/* Sons limitados (evita estouro de áudio em combates lotados). */
+let _sonsMomento = {};
+function somBatalha(nome, minMs){
+  const agora = (window.performance && performance.now()) ? performance.now() : Date.now();
+  if(_sonsMomento[nome] && agora - _sonsMomento[nome] < (minMs || 120)) return;
+  _sonsMomento[nome] = agora;
+  AUDIO.som(nome);
+}
+
+
+/* ============================================================
+   BLOCO 2.2 — renderização e controles do baralho
+   ============================================================ */
+
+function renderBaralho(){
+  renderSlotsBaralho();
+  renderGradeCartas();
+  document.getElementById('baralho-dica').textContent =
+    ESTADO.baralho.length + ' / ' + TAMANHO_DECK +
+    ' cartas no baralho. Clique em uma carta para adicionar; clique em um slot para remover.';
+}
+
+function renderSlotsBaralho(){
+  const wrap = document.getElementById('baralho-slots');
+  wrap.innerHTML = '';
+
+  for(let i = 0; i < TAMANHO_DECK; i++){
+    const id = ESTADO.baralho[i];
+    const slot = el('div', id ? 'slot' : 'slot vazio');
+
+    if(id){
+      const c = CARTAS_POR_ID[id];
+      const cv = document.createElement('canvas');
+      cv.width = 56; cv.height = 56;
+      slot.appendChild(cv);
+      desenharIconeCarta(cv, id);
+      slot.appendChild(el('div', 'nome', c.nome));
+      slot.appendChild(el('div', 'remover', '×'));
+
+      slot.addEventListener('click', function(){
+        AUDIO.init(); AUDIO.som('clique');
+        ESTADO.baralho.splice(i, 1);
+        salvarProgresso();
+        renderBaralho();
+      });
+    }else{
+      slot.appendChild(el('div', 'nome', '+ vazio'));
+    }
+    wrap.appendChild(slot);
+  }
+}
+
+function renderGradeCartas(){
+  const grade = document.getElementById('grade-cartas');
+  grade.innerHTML = '';
+  const limiteArena = indiceArenaAtual();
+
+  CARTAS.forEach(function(c){
+    const noBaralho = ESTADO.baralho.indexOf(c.id) >= 0;
+    const trancada = c.arena > limiteArena;
+    const cheio = ESTADO.baralho.length >= TAMANHO_DECK;
+
+    const cartao = el('div', 'carta-breve' +
+      (noBaralho ? ' no-baralho' : '') + (trancada ? ' trancada' : ''));
+
+    cartao.appendChild(el('div', 'custo', String(c.custo)));
+
+    const topo = el('div', 'topo-cartao');
+    const cv = document.createElement('canvas');
+    cv.width = 52; cv.height = 52;
+    topo.appendChild(cv);
+    desenharIconeCarta(cv, c.id);
+    cartao.appendChild(topo);
+
+    cartao.appendChild(el('strong', null, c.nome));
+
+    const etiqueta = c.classe === 'magia' ? 'Magia'
+      : (c.classe === 'voador' ? 'Voador'
+      : (c.alvo === 'construcoes' ? 'Só construções'
+      : (c.alcance > 40 ? 'À distância' : 'Corpo a corpo')));
+
+    cartao.appendChild(el('em', null,
+      trancada ? 'Trancada — libere na arena ' + (c.arena + 1) : c.desc));
+
+    const linha = el('div', null);
+    linha.style.cssText = 'font-size:17px; color:var(--ouro); letter-spacing:1px;';
+    linha.textContent = etiqueta + (c.contagem > 1 ? ' · x' + c.contagem : '') +
+      (c.splash ? ' · área' : '');
+    cartao.appendChild(linha);
+
+    if(trancada){
+      /* carta travada: apenas exibida */
+    }else if(noBaralho){
+      cartao.addEventListener('click', function(){
+        AUDIO.init(); AUDIO.som('clique');
+        const idx = ESTADO.baralho.indexOf(c.id);
+        if(idx >= 0) ESTADO.baralho.splice(idx, 1);
+        salvarProgresso();
+        renderBaralho();
+      });
+    }else if(!cheio){
+      cartao.addEventListener('click', function(){
+        AUDIO.init(); AUDIO.som('selecionar');
+        ESTADO.baralho.push(c.id);
+        salvarProgresso();
+        renderBaralho();
+      });
+    }else{
+      cartao.style.opacity = '0.55';
+      cartao.title = 'Baralho completo — remova uma carta primeiro';
+    }
+
+    grade.appendChild(cartao);
+  });
+}
+
+document.getElementById('btn-voltar-menu').addEventListener('click', function(){
+  AUDIO.init(); AUDIO.som('clique');
+  salvarProgresso();
+  mostrarCena('menu');
+  atualizarMenu();
+});
+
+document.getElementById('btn-batalha').addEventListener('click', function(){
+  AUDIO.init(); AUDIO.som('clique');
+  iniciarBatalha();
+});
+
+
+/* ============================================================
+   BLOCO 3.2 — UNIDADES E MOTOR DE COMBATE
+   ============================================================ */
+
+/* Geometria fixa do campo (canvas lógico 480x760).
+   O renderizador (BLOCO 5.x) usa exatamente estes valores. */
+const GEO = {
+  largura: 480,
+  altura: 760,
+  yRio: 380,
+  rioTopo: 340,
+  rioBase: 420,
+  pontes: [110, 370],
+  ponteLargura: 72,
+  especsTorres: [
+    { time:'inimigo', tipo:'princesa', x:110, y:196 },
+    { time:'inimigo', tipo:'princesa', x:370, y:196 },
+    { time:'inimigo', tipo:'rei',      x:240, y:86  },
+    { time:'jogador', tipo:'princesa', x:110, y:564 },
+    { time:'jogador', tipo:'princesa', x:370, y:564 },
+    { time:'jogador', tipo:'rei',      x:240, y:674 }
+  ]
+};
+
+/* Estado completo da batalha em andamento. */
+const BATALHA = {
+  ativa: false,
+  pausada: false,
+  tempo: 180,              // segundos restantes
+  tempoDecorrido: 0,
+  elixirJ: 5,
+  elixirI: 5,
+  unidades: [],
+  torres: [],
+  projeteis: [],
+  efeitos: [],
+  mao: [],                 // ids das cartas na mão
+  fila: [],                // fila de ciclo do baralho
+  deckJ: [],
+  deckI: [],
+  proxId: 1,
+  torresDerrubadas: 0,
+  multInimigo: 1,          // fator de dificuldade (cresce por arena)
+  resultado: null
+};
+
+function dist(a, b){ return Math.hypot(a.x - b.x, a.y - b.y); }
+function alvoVivo(alvo){ return !!alvo && alvo.hp > 0; }
+
+function separadosPeloRio(a, b){
+  return (a.y < GEO.rioTopo && b.y > GEO.rioBase) ||
+         (a.y > GEO.rioBase && b.y < GEO.rioTopo);
+}
+
+/* --- criação de torres (com fator de dificuldade da arena) --- */
+function criarTorres(fator){
+  BATALHA.torres = [];
+  GEO.especsTorres.forEach(function(e){
+    const rei = e.tipo === 'rei';
+    BATALHA.torres.push({
+      ehTorre: true,
+      time: e.time,
+      tipo: e.tipo,
+      x: e.x,
+      y: e.y,
+      hp: Math.round((rei ? 2400 : 1400) * fator),
+      maxHp: Math.round((rei ? 2400 : 1400) * fator),
+      dano: Math.round((rei ? 72 : 56) * fator),
+      alcance: rei ? 152 : 132,
+      cadencia: rei ? 1.2 : 1.1,
+      tAtaque: 0,
+      raio: rei ? 32 : 26,
+      ativa: !rei,          // torre do rei só entra em ação quando provocada
+      destruida: false,
+      flash: 0
+    });
+  });
+}
+
+/* --- criação de unidades --- */
+function criarUnidade(carta, x, y, time, mult){
+  const m = mult || 1;
+  const u = {
+    id: BATALHA.proxId++,
+    cartaId: carta.id,
+    nome: carta.nome,
+    time: time,
+    x: x, y: y,
+    hp: Math.round(carta.vida * m),
+    maxHp: Math.round(carta.vida * m),
+    dano: Math.round(carta.dano * m),
+    alcance: carta.alcance,
+    vel: carta.vel,
+    cadencia: carta.cadencia,
+    tAtaque: 0,
+    tAlvo: 0,
+    alvo: null,
+    raio: carta.classe === 'cac' ? 11 : 10,
+    raioVisao: 168,
+    voar: carta.classe === 'voador',
+    alvoTipo: carta.alvo,
+    atingeAr: !!carta.atingeAr,
+    splash: carta.splash || 0,
+    morto: false,
+    flash: 0,
+    anim: Math.random() * 10
+  };
+  BATALHA.unidades.push(u);
+  return u;
+}
+
+/* Invoca uma carta no campo. time: 'jogador' | 'inimigo'.
+   mult: multiplicador de atributos (usado pela IA em arenas altas). */
+function invocarCarta(carta, x, y, time, mult){
+  x = Math.max(20, Math.min(GEO.largura - 20, x));
+  y = Math.max(20, Math.min(GEO.altura - 20, y));
+
+  /* Cartas de magia: dano instantâneo em área, sem unidade. */
+  if(carta.classe === 'magia'){
+    const inimigos = time === 'jogador' ? 'inimigo' : 'jogador';
+    BATALHA.unidades.forEach(function(u){
+      if(u.time === inimigos && !u.morto && Math.hypot(u.x - x, u.y - y) <= carta.raio + u.raio){
+        aplicarDano(u, carta.dano);
+      }
+    });
+    BATALHA.torres.forEach(function(t){
+      if(t.time === inimigos && t.hp > 0 && Math.hypot(t.x - x, t.y - y) <= carta.raio + t.raio){
+        aplicarDano(t, carta.dano);
+      }
+    });
+    BATALHA.efeitos.push({ tipo:'explosao', x:x, y:y, t:0, dur:0.5, raio:carta.raio, cor:'#ff9a3c' });
+    AUDIO.som('magia');
+    return true;
+  }
+
+  const n = carta.contagem || 1;
+  for(let i = 0; i < n; i++){
+    const ang = (i / Math.max(1, n)) * Math.PI * 2 + 0.6;
+    const dx = n > 1 ? Math.cos(ang) * 17 : 0;
+    const dy = n > 1 ? Math.sin(ang) * 17 : 0;
+    criarUnidade(carta, x + dx, y + dy, time, mult);
+  }
+  BATALHA.efeitos.push({
+    tipo:'invocacao', x:x, y:y, t:0, dur:0.38, raio:26,
+    cor: time === 'jogador' ? '#7db8ff' : '#ff8a7a'
+  });
+  AUDIO.som('invocar');
+  return true;
+}
+
+/* --- alvo e caminho --- */
+function buscarAlvo(u){
+  /* Tropas inimigas primeiro (dentro do raio de visão), respeitando alvo aéreo. */
+  if(u.alvoTipo !== 'construcoes'){
+    let melhor = null, melhorD = u.raioVisao;
+    for(let i = 0; i < BATALHA.unidades.length; i++){
+      const t = BATALHA.unidades[i];
+      if(t.time === u.time || t.morto) continue;
+      if(!u.atingeAr && t.voar) continue;
+      const d = dist(u, t);
+      if(d < melhorD){ melhorD = d; melhor = t; }
+    }
+    if(melhor) return melhor;
+  }
+
+  /* Sem tropas por perto: ataca a construção inimiga mais próxima. */
+  let melhor = null, melhorD = Infinity;
+  for(let i = 0; i < BATALHA.torres.length; i++){
+    const t = BATALHA.torres[i];
+    if(t.time === u.time || t.hp <= 0) continue;
+    const d = dist(u, t);
+    if(d < melhorD){ melhorD = d; melhor = t; }
+  }
+  return melhor;
+}
+
+/* Ponto de passagem: unidades terrestres usam a ponte mais próxima. */
+function pontoDeCaminho(u, alvo){
+  if(u.voar) return { x: alvo.x, y: alvo.y };
+
+  const meuLado = u.y >= GEO.yRio ? 1 : -1;
+  const ladoAlvo = alvo.y >= GEO.yRio ? 1 : -1;
+  if(meuLado === ladoAlvo) return { x: alvo.x, y: alvo.y };
+
+  const ponteX = Math.abs(u.x - GEO.pontes[0]) <= Math.abs(u.x - GEO.pontes[1])
+    ? GEO.pontes[0] : GEO.pontes[1];
+
+  if(meuLado === 1){
+    if(u.y > GEO.rioBase + 6) return { x: ponteX, y: GEO.rioBase + 2 };
+    return { x: ponteX, y: GEO.rioTopo - 10 };
+  }
+  if(u.y < GEO.rioTopo - 6) return { x: ponteX, y: GEO.rioTopo - 2 };
+  return { x: ponteX, y: GEO.rioBase + 10 };
+}
+
+function moverUnidade(u, dt){
+  const alvo = u.alvo;
+  const p = pontoDeCaminho(u, alvo);
+  const dx = p.x - u.x, dy = p.y - u.y;
+  const d = Math.hypot(dx, dy);
+  if(d < 1.5) return;
+  const passo = Math.min(u.vel * dt, d);
+  u.x += (dx / d) * passo;
+  u.y += (dy / d) * passo;
+  u.x = Math.max(18, Math.min(GEO.largura - 18, u.x));
+  u.y = Math.max(18, Math.min(GEO.altura - 18, u.y));
+}
+
+/* --- dano e morte --- */
+function aplicarDano(alvo, dano){
+  if(!alvo || alvo.hp <= 0) return;
+  alvo.hp -= dano;
+  alvo.flash = 0.12;
+  if(alvo.ehTorre && alvo.tipo === 'rei') alvo.ativa = true;   // o rei revida
+  if(alvo.hp <= 0){
+    alvo.hp = 0;
+    if(alvo.ehTorre) derrubarTorre(alvo);
+    else matarUnidade(alvo);
+  }
+}
+
+function matarUnidade(u){
+  u.morto = true;
+  BATALHA.efeitos.push({ tipo:'poeira', x:u.x, y:u.y, t:0, dur:0.4, raio:16, cor:'#b09a72' });
+  somBatalha('morte', 110);
+}
+
+function derrubarTorre(t){
+  if(t.destruida) return;
+  t.destruida = true;
+  t.hp = 0;
+  BATALHA.efeitos.push({ tipo:'explosao', x:t.x, y:t.y, t:0, dur:0.75, raio:t.raio * 2.3, cor:'#ffb14e' });
+  AUDIO.som('torre');
+
+  if(t.time === 'inimigo') BATALHA.torresDerrubadas++;
+
+  /* A queda de uma torre desperta a torre do rei do mesmo time. */
+  for(let i = 0; i < BATALHA.torres.length; i++){
+    const o = BATALHA.torres[i];
+    if(o.time === t.time && o.tipo === 'rei') o.ativa = true;
+  }
+  adicionarAviso(t.time === 'inimigo' ? 'Torre inimiga derrubada!' : 'Uma das suas torres caiu!');
+}
+
+/* --- combate --- */
+function atacar(u, alvo){
+  if(u.alcance > 40){
+    const ehFogo = u.cartaId === 'mago' || u.cartaId.indexOf('dragao') === 0;
+    BATALHA.projeteis.push({
+      x0:u.x, y0:u.y - 10, x1:alvo.x, y1:alvo.y - 6,
+      t:0, dur:0.22,
+      cor: ehFogo ? '#ffb14e' : '#e8dcc0',
+      tipo: ehFogo ? 'fogo' : 'flecha'
+    });
+  }
+
+  if(u.splash > 0){
+    for(let i = 0; i < BATALHA.unidades.length; i++){
+      const t = BATALHA.unidades[i];
+      if(t.time === u.time || t.morto) continue;
+      if(Math.hypot(t.x - alvo.x, t.y - alvo.y) <= u.splash + t.raio) aplicarDano(t, u.dano);
+    }
+    if(alvo.ehTorre) aplicarDano(alvo, u.dano);
+    BATALHA.efeitos.push({ tipo:'explosao', x:alvo.x, y:alvo.y, t:0, dur:0.3, raio:u.splash, cor:'#ff9a3c' });
+  }else{
+    aplicarDano(alvo, u.dano);
+  }
+  somBatalha('acerto', 130);
+}
+
+function atualizarUnidades(dt){
+  const lista = BATALHA.unidades;
+
+  for(let i = 0; i < lista.length; i++){
+    const u = lista[i];
+    if(u.morto) continue;
+    if(u.flash > 0) u.flash -= dt;
+    u.anim += dt;
+
+    /* (re)escolha de alvo */
+    u.tAlvo -= dt;
+    if(!alvoVivo(u.alvo) || u.tAlvo <= 0){
+      u.alvo = buscarAlvo(u);
+      u.tAlvo = 0.45;
+    }
+    if(!u.alvo) continue;
+
+    const d = dist(u, u.alvo) - (u.alvo.raio || 0) - u.raio;
+    const alcancavel = u.voar || !separadosPeloRio(u, u.alvo);
+
+    if(d <= u.alcance && alcancavel){
+      u.tAtaque -= dt;
+      if(u.tAtaque <= 0){
+        u.tAtaque = u.cadencia;
+        atacar(u, u.alvo);
+      }
+    }else{
+      moverUnidade(u, dt);
+    }
+  }
+
+  /* separação suave para unidades não se empilharem */
+  for(let i = 0; i < lista.length; i++){
+    for(let j = i + 1; j < lista.length; j++){
+      const a = lista[i], b = lista[j];
+      if(a.morto || b.morto) continue;
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const d = Math.hypot(dx, dy);
+      const minD = a.raio + b.raio - 2;
+      if(d > 0.01 && d < minD){
+        const emp = (minD - d) / 2;
+        a.x -= (dx / d) * emp; a.y -= (dy / d) * emp;
+        b.x += (dx / d) * emp; b.y += (dy / d) * emp;
+      }
+    }
+  }
+
+  /* limpeza dos mortos */
+  BATALHA.unidades = lista.filter(function(u){ return !u.morto; });
+}
+
+function atualizarTorres(dt){
+  for(let i = 0; i < BATALHA.torres.length; i++){
+    const t = BATALHA.torres[i];
+    if(t.hp <= 0 || !t.ativa) continue;
+    if(t.flash > 0) t.flash -= dt;
+
+    t.tAtaque -= dt;
+    if(t.tAtaque > 0) continue;
+
+    let melhor = null, melhorD = t.alcance;
+    for(let j = 0; j < BATALHA.unidades.length; j++){
+      const u = BATALHA.unidades[j];
+      if(u.time === t.time || u.morto) continue;
+      const d = dist(t, u) - u.raio;
+      if(d <= melhorD){ melhorD = d; melhor = u; }
+    }
+
+    if(melhor){
+      t.tAtaque = t.cadencia;
+      BATALHA.projeteis.push({
+        x0:t.x, y0:t.y - 22, x1:melhor.x, y1:melhor.y,
+        t:0, dur:0.26, cor:'#ffd98a', tipo:'flecha'
+      });
+      aplicarDano(melhor, t.dano);
+    }
+  }
+}
+
+function atualizarProjeteisEfeitos(dt){
+  for(let i = 0; i < BATALHA.projeteis.length; i++) BATALHA.projeteis[i].t += dt;
+  BATALHA.projeteis = BATALHA.projeteis.filter(function(p){ return p.t < p.dur; });
+
+  for(let i = 0; i < BATALHA.efeitos.length; i++) BATALHA.efeitos[i].t += dt;
+  BATALHA.efeitos = BATALHA.efeitos.filter(function(e){ return e.t < e.dur; });
+}
+
+/* ============================================================
+   BLOCO 3.3 — ELIXIR, MÃO E CICLO DE CARTAS
+   ============================================================ */
+
+const ELIXIR_MAX = 10;
+const TAXA_ELIXIR = 1 / 2.8;          // elixir por segundo
+const TAXA_ELIXIR_DOBRADA = 1 / 1.4;  // último minuto de batalha
+
+function embaralhar(arr){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+/* Garante baralho jogável mesmo que o jogador remova cartas. */
+function deckValido(deck){
+  const base = [];
+  for(let i = 0; i < deck.length && base.length < TAMANHO_DECK; i++){
+    if(CARTAS_POR_ID[deck[i]] && base.indexOf(deck[i]) < 0) base.push(deck[i]);
+  }
+  for(let i = 0; i < DECK_PADRAO.length && base.length < TAMANHO_DECK; i++){
+    if(base.indexOf(DECK_PADRAO[i]) < 0) base.push(DECK_PADRAO[i]);
+  }
+  return base;
+}
+
+/* Monta mão + fila de ciclo dos dois lados. */
+function montarMaos(){
+  BATALHA.deckJ = deckValido(ESTADO.baralho);
+  BATALHA.deckI = DECK_IA.slice();
+
+  /* Arenas altas: a IA passa a usar cartas mais fortes. */
+  const idxA = indiceArenaAtual();
+  if(idxA >= 2) BATALHA.deckI[6] = 'dragao';
+  if(idxA >= 3) BATALHA.deckI[7] = 'guarda-real';
+  if(idxA >= 4) BATALHA.deckI[0] = 'cavaleiro-fantasma';
+  if(idxA >= 5) BATALHA.deckI[4] = 'dragao-real';
+
+  BATALHA.filaJ = embaralhar(BATALHA.deckJ);
+  BATALHA.mao = BATALHA.filaJ.splice(0, 4);
+  BATALHA.filaI = embaralhar(BATALHA.deckI);
+  BATALHA.maoI = BATALHA.filaI.splice(0, 4);
+}
+
+/* Elixir cresce sozinho; dobra nos últimos 60 segundos. */
+function atualizarElixir(dt){
+  const taxa = (BATALHA.tempo <= 60 ? TAXA_ELIXIR_DOBRADA : TAXA_ELIXIR);
+  BATALHA.elixirJ = Math.min(ELIXIR_MAX, BATALHA.elixirJ + taxa * dt);
+  BATALHA.elixirI = Math.min(ELIXIR_MAX, BATALHA.elixirI + taxa * (BATALHA.taxaElixirI || 1) * dt);
+}
+
+/* Seleção de carta na mão (clique ou teclas 1–4). */
+function selecionarCarta(indice){
+  if(!BATALHA.ativa || BATALHA.pausada) return;
+  if(indice < 0 || indice >= BATALHA.mao.length) return;
+  const c = CARTAS_POR_ID[BATALHA.mao[indice]];
+  if(!c) return;
+  if(BATALHA.elixirJ < c.custo){
+    adicionarAviso('Elixir insuficiente!');
+    return;
+  }
+  BATALHA.cartaSelecionada = (BATALHA.cartaSelecionada === indice) ? -1 : indice;
+  AUDIO.som('selecionar');
+  atualizarEstadoMao();
+}
+
+/* Confirma a invocação no ponto (x, y) do campo. */
+function invocarSelecionada(x, y){
+  if(!BATALHA.ativa || BATALHA.pausada) return false;
+
+  const i = BATALHA.cartaSelecionada;
+  if(i < 0 || i >= BATALHA.mao.length) return false;
+
+  const carta = CARTAS_POR_ID[BATALHA.mao[i]];
+  if(!carta) return false;
+
+  if(y <= GEO.yRio){
+    adicionarAviso('Só no seu lado do campo!');
+    return false;
+  }
+  if(BATALHA.elixirJ < carta.custo){
+    adicionarAviso('Elixir insuficiente!');
+    return false;
+  }
+
+  BATALHA.elixirJ = Math.max(0, BATALHA.elixirJ - carta.custo);
+  invocarCarta(carta, x, y, 'jogador', 1);
+
+  /* ciclo: carta usada vai para o fim da fila; a próxima entra na mão */
+  const usada = BATALHA.mao.splice(i, 1)[0];
+  const prox = BATALHA.filaJ.shift();
+  if(prox) BATALHA.mao.push(prox);
+  BATALHA.filaJ.push(usada);
+
+  BATALHA.cartaSelecionada = -1;
+  BATALHA.unidadesInvocadas++;
+  renderizarMao();
+  return true;
+}
+
+/* Renderiza a mão do jogador (só é chamada quando a mão muda). */
+function renderizarMao(){
+  const wrap = document.getElementById('mao');
+  wrap.innerHTML = '';
+
+  BATALHA.mao.forEach(function(id, i){
+    const c = CARTAS_POR_ID[id];
+    if(!c) return;
+
+    const div = el('div', 'carta-mao');
+    if(i === BATALHA.cartaSelecionada) div.classList.add('selecionada');
+    if(BATALHA.elixirJ < c.custo) div.classList.add('desabilitada');
+
+    div.appendChild(el('div', 'custo', String(c.custo)));
+
+    const cv = document.createElement('canvas');
+    cv.width = 52; cv.height = 52;
+    div.appendChild(cv);
+    desenharIconeCarta(cv, id, '#2f6fb2');
+
+    div.appendChild(el('div', 'nome', c.nome));
+
+    const mini = el('div', 'elixir-mini');
+    const fill = el('i');
+    fill.style.width = Math.min(100, (c.custo / 6) * 100) + '%';
+    mini.appendChild(fill);
+    div.appendChild(mini);
+
+    div.addEventListener('click', function(){
+      AUDIO.init();
+      selecionarCarta(i);
+    });
+    wrap.appendChild(div);
+  });
+
+  /* carta seguinte do ciclo */
+  const proxId = BATALHA.filaJ[0];
+  const proxCanvas = document.getElementById('proxima-sprite');
+  if(proxId && CARTAS_POR_ID[proxId]){
+    desenharIconeCarta(proxCanvas, proxId, '#2f6fb2');
+    document.getElementById('proxima-nome').textContent = CARTAS_POR_ID[proxId].nome;
+  }else{
+    document.getElementById('proxima-nome').textContent = '—';
+  }
+  atualizarEstadoMao();
+}
+
+/* Atualização leve das classes da mão (chamada a cada quadro). */
+function atualizarEstadoMao(){
+  const cartas = document.querySelectorAll('#mao .carta-mao');
+  for(let i = 0; i < cartas.length; i++){
+    const c = CARTAS_POR_ID[BATALHA.mao[i]];
+    if(!c) continue;
+    cartas[i].classList.toggle('selecionada', i === BATALHA.cartaSelecionada);
+    cartas[i].classList.toggle('desabilitada', BATALHA.elixirJ < c.custo);
+  }
+}
+
+
+/* ============================================================
+   BLOCO 3.4 — IA INIMIGA (decisões e ciclo de cartas)
+   ============================================================ */
+
+const IA = {
+  timerDecisao: 1.4
+};
+
+function jogarCartaIA(indice, x, y){
+  const carta = CARTAS_POR_ID[BATALHA.maoI[indice]];
+  if(!carta) return false;
+  if(BATALHA.elixirI < carta.custo) return false;
+
+  BATALHA.elixirI = Math.max(0, BATALHA.elixirI - carta.custo);
+  invocarCarta(carta, x, y, 'inimigo', BATALHA.multInimigo);
+
+  const usada = BATALHA.maoI.splice(indice, 1)[0];
+  const prox = BATALHA.filaI.shift();
+  if(prox) BATALHA.maoI.push(prox);
+  BATALHA.filaI.push(usada);
+  return true;
+}
+
+function atualizarIA(dt){
+  if(!BATALHA.ativa || BATALHA.pausada) return;
+
+  IA.timerDecisao -= dt;
+  if(IA.timerDecisao > 0) return;
+  IA.timerDecisao = 0.7 + Math.random() * 0.9;
+
+  /* cartas da mão que cabem no elixir atual */
+  const opcoes = [];
+  for(let i = 0; i < BATALHA.maoI.length; i++){
+    const c = CARTAS_POR_ID[BATALHA.maoI[i]];
+    if(c && c.custo <= BATALHA.elixirI) opcoes.push({ i: i, carta: c });
+  }
+  if(opcoes.length === 0) return;
+
+  /* ameaças: unidades do jogador avançando no campo inimigo */
+  const ameacas = [];
+  for(let i = 0; i < BATALHA.unidades.length; i++){
+    const u = BATALHA.unidades[i];
+    if(u.time === 'jogador' && u.y < GEO.rioBase) ameacas.push(u);
+  }
+
+  /* --- defesa --- */
+  if(ameacas.length > 0 && Math.random() < 0.82){
+    const alvoAmeaca = ameacas[Math.floor(Math.random() * ameacas.length)];
+    const op = opcoes[Math.floor(Math.random() * opcoes.length)];
+
+    /* magia: explode no meio do grupo de ameaças */
+    if(op.carta.classe === 'magia'){
+      let sx = 0, sy = 0;
+      for(let i = 0; i < ameacas.length; i++){ sx += ameacas[i].x; sy += ameacas[i].y; }
+      jogarCartaIA(op.i, sx / ameacas.length, sy / ameacas.length);
+      return;
+    }
+
+    const x = Math.max(40, Math.min(GEO.largura - 40, alvoAmeaca.x + (Math.random() * 60 - 30)));
+    const y = Math.max(60, Math.min(GEO.rioTopo - 20, alvoAmeaca.y - 70));
+    jogarCartaIA(op.i, x, y);
+    return;
+  }
+
+  /* --- ataque: guarda elixir para combos, salvo no apagar das luzes --- */
+  const urgente = BATALHA.tempo <= 45;
+  if(!urgente && BATALHA.elixirI < 5.5 && Math.random() < 0.55) return;
+
+  opcoes.sort(function(a, b){ return b.carta.custo - a.carta.custo; });
+  const escolha = (Math.random() < 0.6) ? opcoes[0]
+                                        : opcoes[Math.floor(Math.random() * opcoes.length)];
+
+  const lane = Math.random() < 0.5 ? GEO.pontes[0] : GEO.pontes[1];
+  const x = lane + (Math.random() * 56 - 28);
+  const y = escolha.carta.custo >= 4 ? 150 + Math.random() * 60
+                                     : 296 + Math.random() * 24;
+  jogarCartaIA(escolha.i, x, Math.min(y, GEO.rioTopo - 24));
+}
+
+
+/* ============================================================
+   BLOCO 3.5 — HUD, AVISOS E CONTROLES DE BATALHA
+   ============================================================ */
+
+function atualizarHUD(){
+  /* barras de vida das torres */
+  for(let i = 0; i < BATALHA.torres.length; i++){
+    const t = BATALHA.torres[i];
+    const lado = t.tipo === 'rei' ? 'rei' : (t.x < 240 ? 'te' : 'td');
+    const barra = document.getElementById('hp-' + lado + '-' + t.time);
+    if(barra) barra.style.width = Math.max(0, (t.hp / t.maxHp) * 100) + '%';
+  }
+
+  /* cronômetro */
+  const restante = Math.max(0, BATALHA.tempo);
+  const timer = document.getElementById('hud-timer');
+  timer.textContent = fmtTempo(restante);
+  timer.classList.toggle('alerta', restante <= 30 && BATALHA.ativa);
+
+  /* elixir */
+  document.getElementById('elixir-num').textContent = Math.floor(BATALHA.elixirJ);
+  document.getElementById('elixir-fill').style.width =
+    (BATALHA.elixirJ / ELIXIR_MAX * 100) + '%';
+
+  atualizarEstadoMao();
+}
+
+/* Aviso flutuante curto sobre o campo. */
+function adicionarAviso(texto, subtitulo){
+  const wrap = document.getElementById('campo-wrap');
+  const antigos = wrap.querySelectorAll('.aviso-batalha');
+  for(let i = 0; i < antigos.length; i++){
+    antigos[i].parentNode.removeChild(antigos[i]);
+  }
+  const div = el('div', 'aviso-batalha');
+  div.appendChild(el('b', null, texto));
+  if(subtitulo) div.appendChild(el('span', null, subtitulo));
+  wrap.appendChild(div);
+  setTimeout(function(){
+    if(div.parentNode) div.parentNode.removeChild(div);
+  }, 1700);
+}
+
+/* --- interação mouse/toque com o campo --- */
+const campoCanvas = document.getElementById('campo');
+
+function posicaoNoCampo(evt){
+  const r = campoCanvas.getBoundingClientRect();
+  let cx, cy;
+  if(evt.touches && evt.touches.length){
+    cx = evt.touches[0].clientX; cy = evt.touches[0].clientY;
+  }else{
+    cx = evt.clientX; cy = evt.clientY;
+  }
+  return {
+    x: (cx - r.left) / r.width * GEO.largura,
+    y: (cy - r.top) / r.height * GEO.altura
+  };
+}
+
+campoCanvas.addEventListener('click', function(e){
+  if(CENA_ATUAL !== 'batalha' || !BATALHA.ativa || BATALHA.pausada) return;
+  const p = posicaoNoCampo(e);
+  BATALHA.miraX = p.x;
+  BATALHA.miraY = Math.max(GEO.yRio + 8, p.y);
+  if(BATALHA.cartaSelecionada >= 0) invocarSelecionada(p.x, p.y);
+});
+
+campoCanvas.addEventListener('mousemove', function(e){
+  if(CENA_ATUAL !== 'batalha') return;
+  const p = posicaoNoCampo(e);
+  BATALHA.miraX = p.x;
+  BATALHA.miraY = Math.max(GEO.yRio + 8, p.y);
+});
+
+/* --- teclado da batalha --- */
+document.addEventListener('keydown', function(e){
+  if(CENA_ATUAL !== 'batalha' || !BATALHA.ativa) return;
+
+  const k = e.key;
+  if(k === 'p' || k === 'P'){
+    alternarPausa();
+    e.preventDefault();
+    return;
+  }
+  if(BATALHA.pausada) return;
+
+  if(k >= '1' && k <= '4'){
+    selecionarCarta(parseInt(k, 10) - 1);
+    e.preventDefault();
+    return;
+  }
+
+  const passo = 26;
+  if(k === 'ArrowLeft'){
+    BATALHA.miraX = Math.max(18, BATALHA.miraX - passo); e.preventDefault();
+  }else if(k === 'ArrowRight'){
+    BATALHA.miraX = Math.min(GEO.largura - 18, BATALHA.miraX + passo); e.preventDefault();
+  }else if(k === 'ArrowUp'){
+    BATALHA.miraY = Math.max(GEO.yRio + 10, BATALHA.miraY - passo); e.preventDefault();
+  }else if(k === 'ArrowDown'){
+    BATALHA.miraY = Math.min(GEO.altura - 18, BATALHA.miraY + passo); e.preventDefault();
+  }else if(k === ' ' || k === 'Spacebar' || k === 'Enter'){
+    if(BATALHA.cartaSelecionada >= 0) invocarSelecionada(BATALHA.miraX, BATALHA.miraY);
+    e.preventDefault();
+  }
+});
+
+
+/* ============================================================
+   BLOCO 3.6 — FLUXO DA BATALHA (início, pausa, saída, fim)
+   ============================================================ */
+
+function iniciarBatalha(){
+  AUDIO.init();
+
+  const idxA = indiceArenaAtual();
+  const ar = ARENAS[idxA];
+
+  BATALHA.ativa = true;
+  BATALHA.pausada = false;
+  BATALHA.tempo = 180;
+  BATALHA.tempoDecorrido = 0;
+  BATALHA.elixirJ = 5;
+  BATALHA.elixirI = 5;
+  BATALHA.unidades = [];
+  BATALHA.projeteis = [];
+  BATALHA.efeitos = [];
+  BATALHA.cartaSelecionada = -1;
+  BATALHA.miraX = GEO.largura / 2;
+  BATALHA.miraY = 600;
+  BATALHA.torresDerrubadas = 0;
+  BATALHA.unidadesInvocadas = 0;
+  BATALHA.resultado = null;
+
+  /* dificuldade progressiva por arena */
+  BATALHA.multInimigo = 1 + idxA * 0.06;
+  BATALHA.taxaElixirI = 1 + idxA * 0.05;
+
+  criarTorres(1 + idxA * 0.05);
+  montarMaos();
+
+  document.getElementById('btl-arena-nome').textContent = ar.nome;
+  document.getElementById('btl-subtitulo').textContent = 'Camponês (você) vs ' + ar.inimigo;
+  document.getElementById('painel-pausa').classList.remove('aberto');
+
+  mostrarCena('batalha');
+  renderizarMao();
+  atualizarHUD();
+  adicionarAviso('Prepare-se!', ar.nome);
+}
+
+function alternarPausa(){
+  if(!BATALHA.ativa || CENA_ATUAL !== 'batalha') return;
+  BATALHA.pausada = !BATALHA.pausada;
+  document.getElementById('painel-pausa').classList.toggle('aberto', BATALHA.pausada);
+  AUDIO.som('clique');
+}
+
+function sairBatalha(){
+  if(!BATALHA.ativa) return;
+  encerrarBatalha('derrota', 'Você desistiu da batalha.');
+}
+
+/* Verifica condições de fim a cada quadro. */
+function verificarFim(){
+  if(!BATALHA.ativa || BATALHA.resultado) return;
+
+  let reiJ = null, reiI = null;
+  for(let i = 0; i < BATALHA.torres.length; i++){
+    const t = BATALHA.torres[i];
+    if(t.tipo !== 'rei') continue;
+    if(t.time === 'jogador') reiJ = t; else reiI = t;
+  }
+
+  if(reiI && reiI.hp <= 0){
+    encerrarBatalha('vitoria', 'A torre do rei inimiga desabou. O povo canta seu nome.');
+    return;
+  }
+  if(reiJ && reiJ.hp <= 0){
+    encerrarBatalha('derrota', 'Sua torre do rei caiu. A coroa espera por outro dia.');
+    return;
+  }
+
+  if(BATALHA.tempo <= 0){
+    let minhas = 0, dele = 0;
+    for(let i = 0; i < BATALHA.torres.length; i++){
+      const t = BATALHA.torres[i];
+      if(t.hp > 0) continue;
+      if(t.time === 'inimigo') minhas++; else dele++;
+    }
+    if(minhas > dele) encerrarBatalha('vitoria', 'Tempo esgotado — você derrubou mais torres.');
+    else if(dele > minhas) encerrarBatalha('derrota', 'Tempo esgotado — ele derrubou mais torres.');
+    else encerrarBatalha('empate', 'Tempo esgotado — honra dividida no torneio.');
+  }
+}
+
+/* Botões da cena de batalha. */
+document.getElementById('btn-pausa').addEventListener('click', alternarPausa);
+document.getElementById('btn-continuar').addEventListener('click', alternarPausa);
+document.getElementById('btn-reiniciar').addEventListener('click', function(){
+  AUDIO.som('clique');
+  iniciarBatalha();
+});
+document.getElementById('btn-sair').addEventListener('click', sairBatalha);
+document.getElementById('btn-abandonar').addEventListener('click', sairBatalha);
+
+
+/* ============================================================
+   BLOCO 4.2 — PROGRESSÃO DE TROFÉUS E TELA DE RESULTADO
+   ============================================================ */
+
+function encerrarBatalha(resultado, motivo){
+  BATALHA.ativa = false;
+  BATALHA.pausada = false;
+  BATALHA.resultado = resultado;
+  document.getElementById('painel-pausa').classList.remove('aberto');
+
+  let trofeus = 0;
+  if(resultado === 'vitoria') trofeus = 32;
+  else if(resultado === 'empate') trofeus = 6;
+  else trofeus = -14;
+
+  const arenaAntes = indiceArenaAtual();
+
+  ESTADO.trofeus = Math.max(0, ESTADO.trofeus + trofeus);
+  if(resultado === 'vitoria') ESTADO.vitorias++;
+  else if(resultado === 'derrota') ESTADO.derrotas++;
+  else ESTADO.empates++;
+  if(ESTADO.trofeus > ESTADO.recorde) ESTADO.recorde = ESTADO.trofeus;
+
+  const arenaDepois = indiceArenaAtual();
+  const novasCartas = CARTAS.filter(function(c){
+    return c.arena === arenaDepois && c.arena > arenaAntes;
+  });
+
+  salvarProgresso();
+
+  /* preenchimento da tela de resultado */
+  const titulo = document.getElementById('res-titulo');
+  titulo.className = resultado;
+  titulo.textContent = resultado === 'vitoria' ? 'Vitória!' :
+                       (resultado === 'derrota' ? 'Derrota' : 'Empate');
+  document.getElementById('res-subtitulo').textContent = motivo;
+
+  const trof = document.getElementById('res-trofeus');
+  trof.textContent = (trofeus >= 0 ? '+' : '') + trofeus;
+  trof.className = trofeus >= 0 ? 'pos' : 'neg';
+
+  document.getElementById('res-torres').textContent = BATALHA.torresDerrubadas + ' / 3';
+  document.getElementById('res-unidades').textContent = BATALHA.unidadesInvocadas || 0;
+  document.getElementById('res-tempo').textContent = fmtTempo(180 - Math.max(0, BATALHA.tempo));
+  document.getElementById('res-total').textContent = ESTADO.trofeus;
+
+  /* desbloqueios */
+  const desbloq = document.getElementById('res-desbloqueio');
+  if(arenaDepois > arenaAntes){
+    desbloq.style.display = 'block';
+    desbloq.innerHTML = '<strong>Nova arena: ' + ARENAS[arenaDepois].nome + '!</strong>' +
+      (novasCartas.length
+        ? ' Cartas liberadas: ' + novasCartas.map(function(c){ return c.nome; }).join(', ') + '.'
+        : '');
+  }else if(novasCartas.length){
+    desbloq.style.display = 'block';
+    desbloq.innerHTML = 'Cartas liberadas: ' +
+      novasCartas.map(function(c){ return c.nome; }).join(', ') + '.';
+  }else{
+    desbloq.style.display = 'none';
+  }
+
+  /* barra rumo à próxima arena */
+  const ar = ARENAS[arenaDepois];
+  const prox = ARENAS[arenaDepois + 1];
+  document.getElementById('res-arena-agora').textContent = ar.nome;
+  document.getElementById('res-arena-prox').textContent = prox
+    ? 'Próxima: ' + prox.nome + ' (' + prox.trofeus + ')'
+    : 'Arena máxima alcançada';
+  const pct = prox
+    ? Math.max(0, Math.min(100, ((ESTADO.trofeus - ar.trofeus) / (prox.trofeus - ar.trofeus)) * 100))
+    : 100;
+  document.getElementById('res-faixa').style.width = pct + '%';
+
+  mostrarCena('resultado');
+  if(resultado === 'vitoria') AUDIO.som('vitoria');
+  else if(resultado === 'derrota') AUDIO.som('derrota');
+}
+
+/* Botões da tela de resultado. */
+document.getElementById('btn-revanche').addEventListener('click', function(){
+  AUDIO.som('clique');
+  iniciarBatalha();
+});
+document.getElementById('btn-ir-baralho').addEventListener('click', function(){
+  AUDIO.som('clique');
+  mostrarCena('baralho');
+  renderBaralho();
+});
+document.getElementById('btn-ir-menu').addEventListener('click', function(){
+  AUDIO.som('clique');
+  mostrarCena('menu');
+  atualizarMenu();
+});
+
+/* ============================================================
+   BLOCO 5.1 — RENDERIZAÇÃO DO CAMPO (canvas)
+   ============================================================ */
+
+const CAMPO = document.getElementById('campo');
+const CTX = CAMPO.getContext('2d');
+
+/* Variações de terreno por arena (grama/rio/terra). */
+function coresDoTerreno(){
+  const ar = arenaAtual();
+  const base = {
+    'Praça da Vila':   { grama:'#5a8f34', grama2:'#4e7d2c', terra:'#7b6238', rio:'#2e6fb2' },
+    'Bosque Sombrio':  { grama:'#41702c', grama2:'#376124', terra:'#5c4a2c', rio:'#28598f' },
+    'Ponte de Ferro':  { grama:'#5f7a36', grama2:'#52692c', terra:'#6b5a3c', rio:'#2a5f7a' },
+    'Cripta Real':     { grama:'#4a4262', grama2:'#403854', terra:'#4c3d52', rio:'#31407a' },
+    'Muralha do Rei':  { grama:'#6b6450', grama2:'#5c5644', terra:'#7b6f5c', rio:'#2c5a72' },
+    'Salão do Trono':  { grama:'#7a6232', grama2:'#6b5528', terra:'#8a6f3c', rio:'#2b4a80' }
+  };
+  return base[ar.nome] || base['Praça da Vila'];
+}
+
+function desenharTerreno(){
+  const c = coresDoTerreno();
+
+  /* grama de fundo com padrão quadriculado sutil */
+  CTX.fillStyle = c.grama;
+  CTX.fillRect(0, 0, GEO.largura, GEO.altura);
+  CTX.fillStyle = c.grama2;
+  for(let ty = 0; ty < GEO.altura; ty += 40){
+    for(let tx = 0; tx < GEO.largura; tx += 40){
+      if(((tx / 40) + (ty / 40)) % 2 === 0) CTX.fillRect(tx, ty, 40, 40);
+    }
+  }
+
+  /* faixas de terra perto das torres */
+  CTX.fillStyle = c.terra;
+  GEO.especsTorres.forEach(function(e){
+    CTX.fillRect(e.x - 44, e.y - 44, 88, 88);
+  });
+
+  /* rio */
+  CTX.fillStyle = c.rio;
+  CTX.fillRect(0, GEO.rioTopo, GEO.largura, GEO.rioBase - GEO.rioTopo);
+
+  /* ondas do rio */
+  CTX.fillStyle = 'rgba(255,255,255,0.10)';
+  const agora = (window.performance && performance.now) ? performance.now() : Date.now();
+  for(let i = 0; i < 9; i++){
+    const ox = ((i * 71 + agora * 0.02) % (GEO.largura + 60)) - 30;
+    const oy = GEO.rioTopo + 12 + (i % 3) * 22;
+    CTX.fillRect(ox, oy, 36, 3);
+  }
+
+  /* pontes */
+  GEO.pontes.forEach(function(px){
+    CTX.fillStyle = '#8a6a3c';
+    CTX.fillRect(px - GEO.ponteLargura / 2, GEO.rioTopo - 6, GEO.ponteLargura, GEO.rioBase - GEO.rioTopo + 12);
+    CTX.fillStyle = '#6b4f28';
+    for(let by = GEO.rioTopo - 4; by < GEO.rioBase + 6; by += 10){
+      CTX.fillRect(px - GEO.ponteLargura / 2 + 2, by, GEO.ponteLargura - 4, 3);
+    }
+    /* grades laterais */
+    CTX.fillStyle = '#4a3218';
+    CTX.fillRect(px - GEO.ponteLargura / 2, GEO.rioTopo - 6, 4, GEO.rioBase - GEO.rioTopo + 12);
+    CTX.fillRect(px + GEO.ponteLargura / 2 - 4, GEO.rioTopo - 6, 4, GEO.rioBase - GEO.rioTopo + 12);
+  });
+
+  /* linhas divisórias decorativas */
+  CTX.fillStyle = 'rgba(0,0,0,0.10)';
+  CTX.fillRect(0, GEO.rioTopo - 8, GEO.largura, 4);
+  CTX.fillRect(0, GEO.rioBase + 4, GEO.largura, 4);
+}
+
+function desenharTorres(){
+  const agora = (window.performance && performance.now) ? performance.now() : Date.now();
+
+  for(let i = 0; i < BATALHA.torres.length; i++){
+    const t = BATALHA.torres[i];
+    const meuTime = t.time === 'jogador';
+    const corBase = meuTime ? '#2f6fb2' : '#b23b2f';
+    const corEsc = meuTime ? '#1c4472' : '#6e2119';
+    const s = t.tipo === 'rei' ? 46 : 36;
+
+    /* sombra */
+    CTX.fillStyle = 'rgba(0,0,0,0.28)';
+    CTX.fillRect(t.x - s / 2 + 4, t.y - s / 2 + 6, s, s);
+
+    if(t.hp <= 0){
+      /* ruínas */
+      CTX.fillStyle = '#4a4238';
+      CTX.fillRect(t.x - s / 2, t.y - s / 2 + s * 0.45, s, s * 0.55);
+      CTX.fillStyle = '#3a3228';
+      CTX.fillRect(t.x - s / 2 + 6, t.y - s / 2 + s * 0.3, 10, 10);
+      CTX.fillRect(t.x + s / 2 - 18, t.y - s / 2 + s * 0.35, 12, 12);
+      continue;
+    }
+
+    /* corpo da torre */
+    CTX.fillStyle = corEsc;
+    CTX.fillRect(t.x - s / 2, t.y - s / 2, s, s);
+    CTX.fillStyle = corBase;
+    CTX.fillRect(t.x - s / 2 + 4, t.y - s / 2 + 4, s - 8, s - 8);
+
+    /* ameias */
+    CTX.fillStyle = corEsc;
+    const merlon = s / 6;
+    for(let m = 0; m < 3; m++){
+      CTX.fillRect(t.x - s / 2 + m * merlon * 2, t.y - s / 2 - 6, merlon, 8);
+    }
+
+    /* porta */
+    CTX.fillStyle = '#2a1c0c';
+    CTX.fillRect(t.x - 7, t.y + s / 2 - 16, 14, 16);
+
+    /* torre do rei: coroa dourada */
+    if(t.tipo === 'rei'){
+      CTX.fillStyle = '#f2b134';
+      CTX.fillRect(t.x - 16, t.y - s / 2 - 14, 32, 8);
+      CTX.fillRect(t.x - 14, t.y - s / 2 - 20, 6, 8);
+      CTX.fillRect(t.x - 2, t.y - s / 2 - 22, 6, 10);
+      CTX.fillRect(t.x + 9, t.y - s / 2 - 20, 6, 8);
+    }
+
+    /* banner de time */
+    CTX.fillStyle = meuTime ? '#7db8ff' : '#ff8a7a';
+    CTX.fillRect(t.x + s / 2 - 4, t.y - s / 2 - 10, 4, 22);
+    CTX.fillRect(t.x + s / 2, t.y - s / 2 - 10, 14, 10);
+
+    /* flash de dano */
+    if(t.flash > 0){
+      CTX.fillStyle = 'rgba(255,255,255,' + (t.flash * 4).toFixed(2) + ')';
+      CTX.fillRect(t.x - s / 2, t.y - s / 2, s, s);
+    }
+
+    /* barra de vida */
+    const bw = s + 8;
+    CTX.fillStyle = '#17110a';
+    CTX.fillRect(t.x - bw / 2, t.y - s / 2 - (t.tipo === 'rei' ? 30 : 16), bw, 6);
+    CTX.fillStyle = meuTime ? '#5b9be0' : '#e05b4b';
+    CTX.fillRect(t.x - bw / 2 + 1, t.y - s / 2 - (t.tipo === 'rei' ? 29 : 15),
+                 (bw - 2) * Math.max(0, t.hp / t.maxHp), 4);
+
+    /* alcance sutil quando ativa e provocada */
+    if(t.ativa && agora % 2000 < 1000 && t.hp > 0){
+      CTX.strokeStyle = 'rgba(255,255,255,0.05)';
+      CTX.lineWidth = 1;
+      CTX.beginPath();
+      CTX.arc(t.x, t.y, t.alcance, 0, Math.PI * 2);
+      CTX.stroke();
+    }
+  }
+}
+
+function desenharUnidades(){
+  for(let i = 0; i < BATALHA.unidades.length; i++){
+    const u = BATALHA.unidades[i];
+    const meuTime = u.time === 'jogador';
+
+    /* sombra */
+    CTX.fillStyle = 'rgba(0,0,0,0.26)';
+    CTX.beginPath();
+    CTX.ellipse(u.x, u.y + u.raio * 0.8, u.raio * 0.9, u.raio * 0.42, 0, 0, Math.PI * 2);
+    CTX.fill();
+
+    /* sprite */
+    const bob = Math.sin(u.anim * 6) * 1.4;
+    desenharSprite(CTX, u.cartaId, u.x, u.y + (u.voar ? -12 + bob : bob), 30,
+                   meuTime ? '#2f6fb2' : '#b23b2f');
+
+    /* aura do time */
+    CTX.strokeStyle = meuTime ? 'rgba(125,184,255,0.35)' : 'rgba(255,138,122,0.35)';
+    CTX.lineWidth = 1.5;
+    CTX.beginPath();
+    CTX.arc(u.x, u.y, u.raio + 3, 0, Math.PI * 2);
+    CTX.stroke();
+
+    /* flash de dano */
+    if(u.flash > 0){
+      CTX.fillStyle = 'rgba(255,255,255,' + (u.flash * 5).toFixed(2) + ')';
+      CTX.beginPath();
+      CTX.arc(u.x, u.y, u.raio + 4, 0, Math.PI * 2);
+      CTX.fill();
+    }
+
+    /* barra de vida (só se ferido) */
+    if(u.hp < u.maxHp){
+      const bw = 26;
+      CTX.fillStyle = '#17110a';
+      CTX.fillRect(u.x - bw / 2, u.y - u.raio - 12, bw, 5);
+      CTX.fillStyle = meuTime ? '#5b9be0' : '#e05b4b';
+      CTX.fillRect(u.x - bw / 2 + 1, u.y - u.raio - 11,
+                   (bw - 2) * Math.max(0, u.hp / u.maxHp), 3);
+    }
+  }
+}
+
+function desenharProjeteis(){
+  for(let i = 0; i < BATALHA.projeteis.length; i++){
+    const p = BATALHA.projeteis[i];
+    const prog = p.t / p.dur;
+    const x = p.x0 + (p.x1 - p.x0) * prog;
+    const y = p.y0 + (p.y1 - p.y0) * prog - (p.tipo === 'flecha' ? Math.sin(prog * Math.PI) * 16 : 0);
+
+    if(p.tipo === 'fogo'){
+      CTX.fillStyle = p.cor;
+      CTX.beginPath();
+      CTX.arc(x, y, 5, 0, Math.PI * 2);
+      CTX.fill();
+      CTX.fillStyle = 'rgba(255,210,78,0.5)';
+      CTX.beginPath();
+      CTX.arc(x, y, 8, 0, Math.PI * 2);
+      CTX.fill();
+    }else{
+      CTX.fillStyle = p.cor;
+      const ang = Math.atan2(p.y1 - p.y0, p.x1 - p.x0);
+      CTX.save();
+      CTX.translate(x, y);
+      CTX.rotate(ang);
+      CTX.fillRect(-7, -1.2, 14, 2.4);
+      CTX.restore();
+    }
+  }
+}
+
+function desenharEfeitos(){
+  for(let i = 0; i < BATALHA.efeitos.length; i++){
+    const e = BATALHA.efeitos[i];
+    const prog = e.t / e.dur;
+    const alpha = 1 - prog;
+
+    if(e.tipo === 'explosao'){
+      const r = e.raio * (0.5 + prog * 0.8);
+      CTX.fillStyle = 'rgba(255,154,60,' + (alpha * 0.55).toFixed(2) + ')';
+      CTX.beginPath();
+      CTX.arc(e.x, e.y, r, 0, Math.PI * 2);
+      CTX.fill();
+      CTX.strokeStyle = 'rgba(255,210,78,' + alpha.toFixed(2) + ')';
+      CTX.lineWidth = 3;
+      CTX.beginPath();
+      CTX.arc(e.x, e.y, r * 1.15, 0, Math.PI * 2);
+      CTX.stroke();
+    }else if(e.tipo === 'invocacao'){
+      CTX.strokeStyle = e.cor;
+      CTX.globalAlpha = alpha;
+      CTX.lineWidth = 2.5;
+      CTX.beginPath();
+      CTX.arc(e.x, e.y, e.raio * (1 + prog * 0.6), 0, Math.PI * 2);
+      CTX.stroke();
+      CTX.globalAlpha = 1;
+    }else if(e.tipo === 'poeira'){
+      CTX.fillStyle = e.cor;
+      CTX.globalAlpha = alpha * 0.6;
+      for(let d = 0; d < 5; d++){
+        const ang = (d / 5) * Math.PI * 2 + prog * 2;
+        const dd = prog * 18;
+        CTX.fillRect(e.x + Math.cos(ang) * dd - 2, e.y + Math.sin(ang) * dd - 2, 4, 4);
+      }
+      CTX.globalAlpha = 1;
+    }
+  }
+}
+
+function desenharMira(){
+  if(CENA_ATUAL !== 'batalha' || BATALHA.pausada) return;
+  if(BATALHA.cartaSelecionada < 0) return;
+
+  const x = BATALHA.miraX, y = BATALHA.miraY;
+  CTX.strokeStyle = 'rgba(242,177,52,0.75)';
+  CTX.lineWidth = 2;
+  CTX.beginPath();
+  CTX.arc(x, y, 18, 0, Math.PI * 2);
+  CTX.stroke();
+  CTX.beginPath();
+  CTX.moveTo(x - 26, y); CTX.lineTo(x - 10, y);
+  CTX.moveTo(x + 10, y); CTX.lineTo(x + 26, y);
+  CTX.moveTo(x, y - 26); CTX.lineTo(x, y - 10);
+  CTX.moveTo(x, y + 10); CTX.lineTo(x, y + 26);
+  CTX.stroke();
+}
+
+function desenharCena(){
+  desenharTerreno();
+  desenharTorres();
+  desenharUnidades();
+  desenharProjeteis();
+  desenharEfeitos();
+  desenharMira();
+
+  /* vinheta leve */
+  const grad = CTX.createRadialGradient(
+    GEO.largura / 2, GEO.altura / 2, GEO.altura * 0.32,
+    GEO.largura / 2, GEO.altura / 2, GEO.altura * 0.72
+  );
+  grad.addColorStop(0, 'rgba(0,0,0,0)');
+  grad.addColorStop(1, 'rgba(10,7,5,0.34)');
+  CTX.fillStyle = grad;
+  CTX.fillRect(0, 0, GEO.largura, GEO.altura);
+}
+
+
+/* ============================================================
+   BLOCO 5.2 — LOOP DO JOGO
+   ============================================================ */
+
+let _ultimoQuadro = 0;
+
+function loop(justAgora){
+  window.requestAnimationFrame(loop);
+
+  const agora = justAgora || ((window.performance && performance.now) ? performance.now() : Date.now());
+  let dt = (agora - _ultimoQuadro) / 1000;
+  _ultimoQuadro = agora;
+
+  /* limita dt para evitar saltos após abas em segundo plano */
+  if(dt > 0.05) dt = 0.05;
+  if(dt <= 0) return;
+
+  /* lógica só quando a batalha está ativa e não pausada */
+  if(CENA_ATUAL === 'batalha' && BATALHA.ativa && !BATALHA.pausada){
+    BATALHA.tempo -= dt;
+    BATALHA.tempoDecorrido += dt;
+
+    atualizarElixir(dt);
+    atualizarIA(dt);
+    atualizarUnidades(dt);
+    atualizarTorres(dt);
+    atualizarProjeteisEfeitos(dt);
+    verificarFim();
+    atualizarHUD();
+  }
+
+  /* renderização: campo quando na batalha */
+  if(CENA_ATUAL === 'batalha'){
+    desenharCena();
+  }
+}
+
+
+/* ============================================================
+   BLOCO G.9 — INICIALIZAÇÃO
+   ============================================================ */
+
+(function inicializar(){
+  /* botão de pausa visível apenas durante a batalha (via HUD) */
+  document.getElementById('btn-pausa').style.display = 'inline-flex';
+
+  /* áudio: inicializa no primeiro gesto do usuário */
+  function primeiroGesto(){
+    AUDIO.init();
+    document.removeEventListener('pointerdown', primeiroGesto);
+    document.removeEventListener('keydown', primeiroGesto);
+  }
+  document.addEventListener('pointerdown', primeiroGesto);
+  document.addEventListener('keydown', primeiroGesto);
+
+  /* botão de som reflete o estado salvo */
+  document.getElementById('btn-som').textContent =
+    'Som: ' + (AUDIO.ligado ? 'ligado' : 'desligado');
+
+  /* menu pronto */
+  mostrarCena('menu');
+  atualizarMenu();
+
+  /* inicia o loop */
+  _ultimoQuadro = (window.performance && performance.now) ? performance.now() : Date.now();
+  window.requestAnimationFrame(loop);
+})();
+</script>
+
+</body>
+</html>

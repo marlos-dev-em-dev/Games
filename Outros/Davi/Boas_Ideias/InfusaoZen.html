@@ -1,0 +1,2037 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Infusão Zen — O Alquimista do Chá</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        linen: {
+                            50: '#F7F3EB',
+                            100: '#EDE6D8',
+                            200: '#D9CFC0',
+                            300: '#B8AB98',
+                            400: '#8F8270',
+                        },
+                        espresso: {
+                            700: '#352F2B',
+                            800: '#26211E',
+                            900: '#1B1815',
+                            950: '#12100E',
+                        },
+                        citrus: {
+                            100: '#3B321C',
+                            300: '#F6C86E',
+                            500: '#F4D03F',
+                        },
+                        sage: {
+                            100: '#243327',
+                            400: '#9BC4A2',
+                            600: '#65946E',
+                            700: '#4F7A57',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #181615;
+            color: #F7F3EB;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        /* Texturas escuras aconchegantes para a mesa */
+        .table-slate {
+            background-color: #1E1B19;
+            background-image: 
+                radial-gradient(circle at 22% 20%, rgba(255, 232, 198, 0.08) 0%, rgba(30, 27, 25, 0) 60%),
+                repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0px, rgba(255, 255, 255, 0.018) 1px, transparent 1px, transparent 5px),
+                repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.018) 0px, rgba(255, 255, 255, 0.018) 1px, transparent 1px, transparent 5px);
+        }
+
+        .table-walnut {
+            background-color: #241C16;
+            background-image: 
+                radial-gradient(circle at 20% 20%, rgba(255, 224, 180, 0.09) 0%, transparent 65%),
+                repeating-linear-gradient(92deg, rgba(0, 0, 0, 0.16) 0px, rgba(0, 0, 0, 0.16) 2px, transparent 2px, transparent 14px);
+        }
+
+        .table-basalt {
+            background-color: #16181A;
+            background-image: 
+                radial-gradient(circle at 25% 22%, rgba(220, 235, 245, 0.08) 0%, transparent 60%),
+                linear-gradient(125deg, transparent 35%, rgba(255, 255, 255, 0.025) 48%, transparent 52%),
+                linear-gradient(45deg, transparent 60%, rgba(255, 255, 255, 0.02) 70%, transparent 75%);
+        }
+
+        /* Luz quente de luminária sobre o centro da mesa */
+        .window-sunlight {
+            pointer-events: none;
+            background: radial-gradient(circle at 50% 48%, rgba(255, 238, 205, 0.14) 0%, rgba(255, 232, 195, 0.04) 38%, rgba(10, 9, 8, 0.45) 100%);
+        }
+
+        /* Cartão de pedido escuro de alto contraste e leitura confortável */
+        .order-card-dark {
+            background: rgba(34, 30, 27, 0.92);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(247, 243, 235, 0.14);
+            box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
+        }
+
+        /* Scrollbar discreta no tema escuro */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(247, 243, 235, 0.2);
+            border-radius: 9999px;
+        }
+
+        .btn-tactile {
+            transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, background-color 0.2s ease, border-color 0.2s ease;
+        }
+        .btn-tactile:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-3px); }
+        }
+        .float-slow {
+            animation: gentleFloat 4s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="w-screen h-screen overflow-hidden relative table-slate transition-colors duration-700" id="table-surface">
+
+    <!-- Iluminação Quente Central (Atmosfera Noturna Aconchegante) -->
+    <div class="fixed inset-0 window-sunlight z-10"></div>
+
+    <!-- CANVAS PRINCIPAL INTERATIVO (Mesa, Cerâmica, Líquido, Física de Ingredientes, Chaleira & Colher) -->
+    <canvas id="tea-canvas" class="fixed inset-0 w-full h-full z-0 cursor-grab active:cursor-grabbing"></canvas>
+
+    <!-- CAMADA DE INTERFACE FLUTUANTE AMIGÁVEL (HUD DARK MODE) -->
+    <div class="relative z-20 w-full h-full pointer-events-none flex flex-col justify-between p-3 sm:p-5">
+
+        <!-- BARRA SUPERIOR: Identidade, Moedas de Porcelana, Modos e Ferramentas -->
+        <header class="flex flex-wrap items-center justify-between gap-2 pointer-events-auto">
+            
+            <!-- Título & Moedas -->
+            <div class="flex items-center gap-2.5 bg-espresso-800/90 backdrop-blur-md border border-linen-50/15 rounded-2xl px-3.5 py-2 shadow-lg">
+                <div class="w-9 h-9 rounded-full bg-citrus-300/20 border border-citrus-300/40 flex items-center justify-center text-lg shadow-inner">
+                    🍋
+                </div>
+                <div>
+                    <h1 class="font-sans font-extrabold text-sm sm:text-base text-linen-50 tracking-tight leading-none">Infusão Zen</h1>
+                    <div class="flex items-center gap-2.5 mt-1 text-xs font-bold">
+                        <span class="flex items-center gap-1 text-citrus-300" title="Moedas de Porcelana">
+                            <span>🪙</span> <span id="coins-count">60</span>
+                        </span>
+                        <span class="text-linen-400/50">•</span>
+                        <span class="flex items-center gap-1 text-sage-400" title="Pétalas de Harmonia">
+                            <span>🌸</span> <span id="petals-count">0</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Seletor de Modo: Atendimento Zen vs Estúdio Criativo -->
+            <div class="flex items-center bg-espresso-900/90 backdrop-blur-md border border-linen-50/15 rounded-2xl p-1 shadow-lg">
+                <button id="mode-btn-orders" onclick="setGameMode('orders')" class="btn-tactile px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all bg-espresso-700 text-linen-50 shadow-sm">
+                    📜 Pedidos Zen
+                </button>
+                <button id="mode-btn-studio" onclick="setGameMode('studio')" class="btn-tactile px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all text-linen-300 hover:text-linen-50">
+                    🎨 Estúdio Livre
+                </button>
+            </div>
+
+            <!-- Botões de Coleção: Grimório, Ateliê (Loja) e Áudio -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <button onclick="openGrimoireModal()" class="btn-tactile bg-espresso-800/90 hover:bg-espresso-700 backdrop-blur-md border border-linen-50/15 rounded-2xl px-3 py-2 text-xs font-bold text-linen-50 shadow-lg flex items-center gap-1.5">
+                    <span>📖</span> <span class="hidden sm:inline">Receitas</span>
+                    <span id="recipes-badge" class="bg-sage-600 text-white text-[10px] px-1.5 py-0.5 rounded-full">1/6</span>
+                </button>
+                <button onclick="openShopModal()" class="btn-tactile bg-espresso-800/90 hover:bg-espresso-700 backdrop-blur-md border border-linen-50/15 rounded-2xl px-3 py-2 text-xs font-bold text-linen-50 shadow-lg flex items-center gap-1.5">
+                    <span>🏺</span> <span class="hidden sm:inline">Ateliê</span>
+                </button>
+                <button onclick="toggleAmbientAudio()" id="btn-audio" title="Sons da Cerâmica e Água" class="btn-tactile bg-espresso-800/90 hover:bg-espresso-700 backdrop-blur-md border border-linen-50/15 rounded-2xl w-9 h-9 flex items-center justify-center text-sm shadow-lg text-linen-50">
+                    🔊
+                </button>
+            </div>
+        </header>
+
+        <!-- ÁREA CENTRAL LATERAL: Bilhete do Visitante (Esquerda) & Análise Sensorial (Direita) -->
+        <div class="flex-1 flex flex-col md:flex-row items-start md:items-center justify-between my-2 gap-3 pointer-events-none">
+            
+            <!-- CARTÃO DO VISITANTE (Tipografia limpa, grande e sem itálico cursivo) -->
+            <aside id="left-panel-orders" class="pointer-events-auto w-full sm:w-80 md:w-[22rem] order-card-dark rounded-3xl p-4 sm:p-5 transition-all duration-300">
+                <div class="flex items-center justify-between border-b border-linen-50/12 pb-3 mb-3">
+                    <div class="flex items-center gap-3">
+                        <div id="visitor-avatar" class="w-10 h-10 rounded-2xl bg-espresso-700 border border-linen-50/15 flex items-center justify-center text-2xl shadow-inner">
+                            🧣
+                        </div>
+                        <div>
+                            <div class="text-[11px] uppercase tracking-wider font-bold text-citrus-300">Pedido Atual</div>
+                            <h2 id="visitor-name" class="font-sans font-extrabold text-base text-linen-50 leading-tight">Clara, a Ilustradora</h2>
+                        </div>
+                    </div>
+                    <span id="order-number-tag" class="text-xs font-extrabold px-2.5 py-1 rounded-xl bg-espresso-700 text-linen-100 border border-linen-50/10">#01</span>
+                </div>
+                
+                <p id="visitor-quote" class="font-sans font-normal text-[15px] sm:text-base text-linen-50 leading-relaxed mb-3.5">
+                    Estou com a garganta arranhando neste dia fresco... Queria uma infusão clara e <strong class="text-citrus-300 font-bold">quente</strong>, com <strong class="text-citrus-300 font-bold">limão siciliano</strong>, <strong class="text-citrus-300 font-bold">gengibre fresco</strong> e um toque de <strong class="text-citrus-300 font-bold">mel</strong>.
+                </p>
+
+                <!-- Tags claras e legíveis do que o visitante deseja -->
+                <div id="visitor-hints" class="flex flex-wrap gap-1.5">
+                    <span class="text-xs font-bold px-2.5 py-1 rounded-xl bg-citrus-300/15 text-citrus-300 border border-citrus-300/30">🍋 Limão</span>
+                    <span class="text-xs font-bold px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-300 border border-amber-400/30">🫚 Gengibre</span>
+                    <span class="text-xs font-bold px-2.5 py-1 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-400/30">♨️ Quente</span>
+                </div>
+            </aside>
+
+            <!-- PAINEL MODO ESTÚDIO LIVRE (Oculto por padrão) -->
+            <aside id="left-panel-studio" class="hidden pointer-events-auto w-full sm:w-80 md:w-[22rem] order-card-dark rounded-3xl p-4 sm:p-5">
+                <div class="flex items-center gap-3 border-b border-linen-50/12 pb-3 mb-3">
+                    <div class="w-10 h-10 rounded-2xl bg-espresso-700 border border-linen-50/15 flex items-center justify-center text-xl">
+                        📷
+                    </div>
+                    <div>
+                        <h2 class="font-sans font-extrabold text-base text-linen-50">Estúdio Flat Lay</h2>
+                        <p class="text-xs text-linen-300">Crie livremente e fotografe sua xícara</p>
+                    </div>
+                </div>
+                <p class="font-sans text-sm sm:text-[15px] text-linen-100 leading-relaxed mb-4">
+                    Combine ingredientes botânicos, observe a extração de cor na cerâmica iluminada, mexa com a colher e registre sua criação.
+                </p>
+                <button onclick="takePolaroidSnapshot()" class="btn-tactile w-full py-2.5 px-4 rounded-2xl bg-citrus-300 hover:bg-citrus-500 text-espresso-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md">
+                    <span>📸</span> <span>Capturar Foto Polaroid</span>
+                </button>
+            </aside>
+
+            <!-- MEDIDOR DE HARMONIA SENSORIAL & CONTROLES DE PREPARO (Direita) -->
+            <aside class="pointer-events-auto w-full sm:w-68 md:w-72 order-card-dark rounded-3xl p-4 ml-auto">
+                <div class="flex items-center justify-between mb-2.5">
+                    <span class="font-sans font-extrabold text-xs sm:text-sm text-linen-50">Perfil da Infusão</span>
+                    <span id="temp-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-espresso-700 text-linen-100 border border-linen-50/10">
+                        💧 Água Pura
+                    </span>
+                </div>
+
+                <!-- 4 Notas Sensoriais -->
+                <div class="space-y-2.5 text-xs font-semibold text-linen-100">
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span>🍋 Cítrico</span>
+                            <span id="stat-citrus-val" class="text-citrus-300 font-bold">0%</span>
+                        </div>
+                        <div class="w-full h-2 bg-espresso-950 rounded-full overflow-hidden p-0.5">
+                            <div id="bar-citrus" class="h-full bg-yellow-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span>🫚 Picante & Especiarias</span>
+                            <span id="stat-spicy-val" class="text-amber-300 font-bold">0%</span>
+                        </div>
+                        <div class="w-full h-2 bg-espresso-950 rounded-full overflow-hidden p-0.5">
+                            <div id="bar-spicy" class="h-full bg-amber-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span>🌿 Herbal & Floral</span>
+                            <span id="stat-floral-val" class="text-sage-400 font-bold">0%</span>
+                        </div>
+                        <div class="w-full h-2 bg-espresso-950 rounded-full overflow-hidden p-0.5">
+                            <div id="bar-floral" class="h-full bg-sage-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span>🍯 Doçura</span>
+                            <span id="stat-sweet-val" class="text-amber-200 font-bold">0%</span>
+                        </div>
+                        <div class="w-full h-2 bg-espresso-950 rounded-full overflow-hidden p-0.5">
+                            <div id="bar-sweet" class="h-full bg-amber-300 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Barra de Extração (Tempo de Infusão) -->
+                <div class="mt-3 pt-2.5 border-t border-linen-50/12">
+                    <div class="flex justify-between text-xs font-bold text-linen-100 mb-1">
+                        <span>✨ Extração Aromática</span>
+                        <span id="infusion-pct" class="text-sage-400">0%</span>
+                    </div>
+                    <div class="w-full h-2 bg-espresso-950 rounded-full overflow-hidden p-0.5">
+                        <div id="bar-infusion" class="h-full bg-gradient-to-r from-sage-400 to-sage-600 rounded-full transition-all duration-200" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Ações Rápidas da Xícara -->
+                <div class="mt-3 grid grid-cols-2 gap-2">
+                    <button onclick="pourHotWater()" class="btn-tactile py-2 px-2.5 rounded-xl bg-espresso-700 hover:bg-espresso-700/80 border border-linen-50/10 text-linen-50 font-bold text-xs flex items-center justify-center gap-1.5">
+                        <span>🫖</span> <span>Água Quente</span>
+                    </button>
+                    <button onclick="stirCupAction()" class="btn-tactile py-2 px-2.5 rounded-xl bg-espresso-700 hover:bg-espresso-700/80 border border-linen-50/10 text-linen-50 font-bold text-xs flex items-center justify-center gap-1.5">
+                        <span>🥄</span> <span>Mexer Chá</span>
+                    </button>
+                </div>
+
+                <div class="mt-2 flex gap-2">
+                    <button onclick="discardCup()" title="Descartar e limpar xícara" class="btn-tactile py-2.5 px-3 rounded-xl bg-espresso-900 hover:bg-rose-950/70 text-linen-300 hover:text-rose-300 border border-linen-50/12 font-bold text-xs">
+                        🗑️
+                    </button>
+                    <button id="btn-serve-tea" onclick="serveTea()" class="btn-tactile flex-1 py-2.5 px-3 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-extrabold text-xs sm:text-sm shadow-md flex items-center justify-center gap-1.5">
+                        <span>🤲</span> <span id="serve-btn-label">Servir Chá</span>
+                    </button>
+                </div>
+            </aside>
+        </div>
+
+        <!-- BANCADA INFERIOR: Tigelinhas de Ingredientes Frescos (Clicar ou Arrastar para a Xícara) -->
+        <footer class="pointer-events-auto flex flex-col items-center">
+            <div class="text-xs font-medium text-linen-100 bg-espresso-800/85 backdrop-blur-md border border-linen-50/12 px-3.5 py-1 rounded-full mb-2 shadow-md">
+                Clique ou arraste ingredientes para a xícara • Passe o dedo/mouse na água para mexer
+            </div>
+            
+            <div id="ingredients-dock" class="max-w-full overflow-x-auto flex items-center gap-2 sm:gap-3 bg-espresso-800/92 backdrop-blur-md border border-linen-50/15 px-3.5 py-2.5 rounded-3xl shadow-xl">
+                <!-- Tigelinhas injetadas via JS -->
+            </div>
+        </footer>
+    </div>
+
+    <!-- MODAL: LIVRO DE RECEITAS (GRIMÓRIO DE INFUSÕES) -->
+    <div id="modal-grimoire" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-xs p-4">
+        <div class="bg-espresso-800 border border-linen-50/15 rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden text-linen-50">
+            <div class="px-6 py-4 border-b border-linen-50/12 flex items-center justify-between bg-espresso-900/80">
+                <div>
+                    <h2 class="font-sans font-extrabold text-lg text-linen-50">📖 Grimório de Infusões</h2>
+                    <p class="text-xs text-linen-300">Descubra receitas especiais combinando ingredientes na xícara</p>
+                </div>
+                <button onclick="closeModals()" class="w-8 h-8 rounded-full bg-espresso-700 hover:bg-espresso-700/70 text-linen-50 font-bold text-sm">✕</button>
+            </div>
+            <div id="grimoire-grid" class="p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- Cards das receitas -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ATELIÊ (DESBLOQUEAR INGREDIENTES, CERÂMICAS E MESAS) -->
+    <div id="modal-shop" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-xs p-4">
+        <div class="bg-espresso-800 border border-linen-50/15 rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden text-linen-50">
+            <div class="px-6 py-4 border-b border-linen-50/12 flex items-center justify-between bg-espresso-900/80">
+                <div>
+                    <h2 class="font-sans font-extrabold text-lg text-linen-50">🏺 Ateliê & Despensa Rara</h2>
+                    <p class="text-xs text-linen-300">Use suas Moedas de Porcelana (<span id="shop-coins-label" class="font-bold text-citrus-300">0</span> 🪙)</p>
+                </div>
+                <button onclick="closeModals()" class="w-8 h-8 rounded-full bg-espresso-700 hover:bg-espresso-700/70 text-linen-50 font-bold text-sm">✕</button>
+            </div>
+            <div class="p-5 overflow-y-auto space-y-5">
+                <div>
+                    <h3 class="font-sans font-bold text-sm text-citrus-300 mb-2">🌿 Ingredientes Botânicos Raros</h3>
+                    <div id="shop-ingredients-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                </div>
+                <div>
+                    <h3 class="font-sans font-bold text-sm text-citrus-300 mb-2">🥣 Cerâmicas Artesanais</h3>
+                    <div id="shop-ceramics-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+                </div>
+                <div>
+                    <h3 class="font-sans font-bold text-sm text-citrus-300 mb-2">🪵 Superfícies de Mesa</h3>
+                    <div id="shop-tables-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: AVALIAÇÃO DO CLIENTE / CARTÃO POSTAL POLAROID -->
+    <div id="modal-result" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+        <div class="bg-espresso-800 border border-linen-50/15 rounded-3xl max-w-md w-full p-6 shadow-2xl text-center text-linen-50">
+            <div id="result-emoji" class="text-4xl mb-2">🍵</div>
+            <h3 id="result-title" class="font-sans font-extrabold text-xl text-linen-50">Harmonia Perfeita!</h3>
+            <p id="result-subtitle" class="text-xs font-bold text-sage-400 mt-0.5">Elixir de Limão & Gengibre</p>
+            
+            <!-- Snapshot da Xícara (Polaroid clara que se destaca no fundo escuro) -->
+            <div id="polaroid-frame" class="my-4 mx-auto w-52 bg-linen-50 p-3 pb-5 rounded-md shadow-xl border border-linen-200 transform -rotate-1">
+                <img id="polaroid-img" src="" alt="Sua Infusão" class="w-full h-44 object-cover rounded-xs bg-espresso-900"/>
+                <p id="polaroid-caption" class="font-sans font-bold text-xs text-espresso-900 mt-2.5">Infusão Artesanal</p>
+            </div>
+
+            <p id="result-feedback" class="font-sans text-sm sm:text-[15px] text-linen-100 leading-relaxed mb-4">
+                Exatamente o que eu precisava! O calor do gengibre com o frescor do limão siciliano aqueceu minha alma.
+            </p>
+
+            <div id="result-rewards" class="flex items-center justify-center gap-4 bg-espresso-900 rounded-2xl py-2.5 px-4 mb-5 border border-linen-50/12 text-xs font-bold">
+                <span class="text-citrus-300">+35 🪙 Moedas</span>
+                <span class="text-sage-400">+3 🌸 Pétalas</span>
+            </div>
+
+            <button onclick="closeResultModal()" class="btn-tactile w-full py-3 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-extrabold text-xs sm:text-sm shadow-md">
+                Continuar Preparando
+            </button>
+        </div>
+    </div>
+
+    <!-- TOAST FLUTUANTE -->
+    <div id="toast-box" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 bg-espresso-700 border border-linen-50/20 text-linen-50 text-xs sm:text-sm font-bold px-4 py-2 rounded-full shadow-xl flex items-center gap-2">
+        <span id="toast-icon">✨</span>
+        <span id="toast-msg">Notificação</span>
+    </div>
+
+    <script>
+        /**
+         * INFUSÃO ZEN: O ALQUIMISTA DO CHÁ
+         * Física fluida 2D em Canvas, acústica procedural Web Audio e simulação botânica.
+         */
+
+        // ==========================================
+        // 1. CATÁLOGO DE INGREDIENTES, CERÂMICAS E RECEITAS
+        // ==========================================
+
+        const INGREDIENTS = [
+            {
+                id: 'lemon',
+                name: 'Limão Siciliano',
+                short: 'Limão',
+                icon: '🍋',
+                cost: 0,
+                citrus: 38, spicy: 0, floral: 4, sweet: 2,
+                color: [248, 236, 152], // Amarelo pálido luminoso (como na foto!)
+                tintStrength: 0.35,
+                shape: 'lemon_slice',
+                radius: 26,
+                desc: 'Rodelas frescas que iluminam a infusão com acidez vibrante.'
+            },
+            {
+                id: 'ginger',
+                name: 'Gengibre Fresco',
+                short: 'Gengibre',
+                icon: '🫚',
+                cost: 0,
+                citrus: 5, spicy: 40, floral: 0, sweet: 4,
+                color: [236, 206, 134], // Dourado-âmbar translúcido
+                tintStrength: 0.32,
+                shape: 'ginger_slice',
+                radius: 17,
+                desc: 'Fatias finas de raiz aromática que aquecem o corpo.'
+            },
+            {
+                id: 'mint',
+                name: 'Hortelã Fresca',
+                short: 'Hortelã',
+                icon: '🌿',
+                cost: 0,
+                citrus: 6, spicy: 4, floral: 36, sweet: 6,
+                color: [188, 224, 182], // Verde-esmeralda pálido
+                tintStrength: 0.34,
+                shape: 'mint_leaf',
+                radius: 16,
+                desc: 'Folhas recém-colhidas com frescor herbal cristalino.'
+            },
+            {
+                id: 'chamomile',
+                name: 'Flores de Camomila',
+                short: 'Camomila',
+                icon: '🌼',
+                cost: 0,
+                citrus: 2, spicy: 0, floral: 38, sweet: 12,
+                color: [245, 218, 128], // Dourado mel suave
+                tintStrength: 0.36,
+                shape: 'chamomile_flower',
+                radius: 14,
+                desc: 'Pequenas flores douradas que trazem serenidade imediata.'
+            },
+            {
+                id: 'honey',
+                name: 'Mel Silvestre',
+                short: 'Mel',
+                icon: '🍯',
+                cost: 0,
+                citrus: 0, spicy: 0, floral: 8, sweet: 42,
+                color: [238, 192, 92], // Âmbar dourado
+                tintStrength: 0.25,
+                shape: 'honey_drop',
+                radius: 12,
+                desc: 'Gota dourada viscosa que dissolve suavemente na água.'
+            },
+            {
+                id: 'ice',
+                name: 'Cubo de Gelo',
+                short: 'Gelo',
+                icon: '🧊',
+                cost: 0,
+                citrus: 0, spicy: 0, floral: 0, sweet: 0,
+                color: [225, 242, 248],
+                tintStrength: 0.05,
+                shape: 'ice_cube',
+                radius: 18,
+                isIce: true,
+                desc: 'Resfria a infusão para um Cold Brew cristalino.'
+            },
+            // INGREDIENTES DESBLOQUEÁVEIS NO ATELIÊ
+            {
+                id: 'butterfly_pea',
+                name: 'Ervilha-Borboleta',
+                short: 'Flor Azul',
+                icon: '🦋',
+                cost: 55,
+                citrus: 0, spicy: 0, floral: 40, sweet: 6,
+                color: [108, 148, 225], // Azul índigo mágico (vira violeta com limão!)
+                tintStrength: 0.55,
+                shape: 'butterfly_flower',
+                radius: 16,
+                desc: 'Flor mágica azul que se transforma em violeta ao tocar o limão!'
+            },
+            {
+                id: 'hibiscus',
+                name: 'Pétalas de Hibisco',
+                short: 'Hibisco',
+                icon: '🌺',
+                cost: 85,
+                citrus: 24, spicy: 4, floral: 32, sweet: 8,
+                color: [216, 78, 98], // Rubi translúcido
+                tintStrength: 0.55,
+                shape: 'hibiscus_petal',
+                radius: 18,
+                desc: 'Pétalas rubi de acidez frutada e cor intensa.'
+            },
+            {
+                id: 'cinnamon',
+                name: 'Canela em Pau',
+                short: 'Canela',
+                icon: '🪵',
+                cost: 120,
+                citrus: 0, spicy: 36, floral: 8, sweet: 18,
+                color: [194, 128, 76], // Canela quente
+                tintStrength: 0.42,
+                shape: 'cinnamon_stick',
+                radius: 22,
+                desc: 'Casca aromática amadeirada e reconfortante.'
+            },
+            {
+                id: 'peach',
+                name: 'Pêssego Branco',
+                short: 'Pêssego',
+                icon: '🍑',
+                cost: 160,
+                citrus: 8, spicy: 0, floral: 22, sweet: 36,
+                color: [248, 198, 172], // Pêssego rosado suave
+                tintStrength: 0.35,
+                shape: 'peach_slice',
+                radius: 21,
+                desc: 'Fatias delicadas e suculentas de doçura frutada.'
+            }
+        ];
+
+        const CERAMICS = [
+            {
+                id: 'ivory_porcelain',
+                name: 'Porcelana Marfim',
+                cost: 0,
+                rimOuter: '#FBF9F5',
+                rimInner: '#EFECE6',
+                interior: '#F4F1EA',
+                shadow: 'rgba(0, 0, 0, 0.55)',
+                desc: 'Tigela luminosa que brilha suavemente sobre a mesa escura.'
+            },
+            {
+                id: 'celadon_jade',
+                name: 'Cerâmica Celadon',
+                cost: 90,
+                rimOuter: '#DCE6DD',
+                rimInner: '#C6D6C8',
+                interior: '#D3E0D4',
+                shadow: 'rgba(0, 0, 0, 0.58)',
+                desc: 'Esmalte verde-jade pálido da tradição oriental.'
+            },
+            {
+                id: 'raku_stoneware',
+                name: 'Grés Raku Artesanal',
+                cost: 150,
+                rimOuter: '#6D635B',
+                rimInner: '#877C72',
+                interior: '#E6DFD5',
+                shadow: 'rgba(0, 0, 0, 0.65)',
+                desc: 'Borda rústica artesanal que destaca infusões douradas.'
+            }
+        ];
+
+        const TABLES = [
+            { id: 'slate', name: 'Ardósia Noturna', cost: 0, className: 'table-slate', canvasBg: '#1E1B19', desc: 'Superfície escura serena que destaca o brilho da tigela.' },
+            { id: 'walnut', name: 'Nogueira Escura', cost: 110, className: 'table-walnut', canvasBg: '#241C16', desc: 'Madeira nobre acolhedora com veios naturais.' },
+            { id: 'basalt', name: 'Pedra Basalto', cost: 180, className: 'table-basalt', canvasBg: '#16181A', desc: 'Rocha vulcânica minimalista de toque frio.' }
+        ];
+
+        const SPECIAL_RECIPES = [
+            {
+                id: 'lemon_ginger_elixir',
+                name: 'Elixir de Limão & Gengibre',
+                req: ['lemon', 'ginger'],
+                temp: 'hot',
+                desc: 'A infusão assinatura: rodelas de limão siciliano e fatias frescas de gengibre em água quente.'
+            },
+            {
+                id: 'golden_calm',
+                name: 'Néctar Dourado de Camomila',
+                req: ['chamomile', 'honey'],
+                temp: 'hot',
+                desc: 'Flores de camomila adoçadas com mel silvestre para acalmar a mente.'
+            },
+            {
+                id: 'garden_breeze',
+                name: 'Brisa Gelada do Jardim',
+                req: ['mint', 'lemon', 'ice'],
+                temp: 'cold',
+                desc: 'Hortelã fresca, limão siciliano e gelo cristalino.'
+            },
+            {
+                id: 'twilight_alchemy',
+                name: 'Alquimia do Crepúsculo',
+                req: ['butterfly_pea', 'lemon'],
+                temp: 'any',
+                desc: 'A reação mágica entre a flor azul e o limão cria um tom violeta encantador.'
+            },
+            {
+                id: 'spiced_hearth',
+                name: 'Lareira de Canela & Gengibre',
+                req: ['ginger', 'cinnamon', 'honey'],
+                temp: 'hot',
+                desc: 'Especiarias quentes com doçura envolvente.'
+            },
+            {
+                id: 'ruby_sunset',
+                name: 'Pôr do Sol de Hibisco & Pêssego',
+                req: ['hibiscus', 'peach'],
+                temp: 'cold',
+                desc: 'Infusão rubi frutada e refrescante.'
+            }
+        ];
+
+        const VISITORS = [
+            {
+                name: 'Clara, a Ilustradora',
+                avatar: '🧣',
+                quote: 'Estou com a garganta arranhando neste dia fresco... Queria uma infusão clara e <strong class="text-citrus-300 font-bold">quente</strong>, com bastante <strong class="text-citrus-300 font-bold">limão siciliano</strong>, <strong class="text-citrus-300 font-bold">gengibre fresco</strong> e um fiozinho de <strong class="text-citrus-300 font-bold">mel</strong>.',
+                target: { citrus: 45, spicy: 45, floral: 5, sweet: 25 },
+                idealTemp: 'hot',
+                hints: ['🍋 Limão', '🫚 Gengibre', '🍯 Mel', '♨️ Quente'],
+                reqIngredients: ['lemon', 'ginger']
+            },
+            {
+                name: 'Kenji, o Ceramista',
+                avatar: '🏺',
+                quote: 'Trabalhei a noite inteira no torno. Preciso de algo bem <strong class="text-sky-300 font-bold">gelado</strong>, refrescante e herbal com <strong class="text-sage-400 font-bold">hortelã fresca</strong> e <strong class="text-citrus-300 font-bold">limão</strong> para renovar as ideias.',
+                target: { citrus: 35, spicy: 0, floral: 45, sweet: 10 },
+                idealTemp: 'cold',
+                hints: ['🌿 Hortelã', '🍋 Limão', '🧊 Gelado'],
+                reqIngredients: ['mint', 'ice']
+            },
+            {
+                name: 'Helena, a Escritora',
+                avatar: '✒️',
+                quote: 'A noite silenciosa pede uma xícara <strong class="text-citrus-300 font-bold">quente</strong> e floral de <strong class="text-citrus-300 font-bold">camomila</strong> com bastante <strong class="text-citrus-300 font-bold">mel silvestre</strong> para adoçar minhas páginas.',
+                target: { citrus: 0, spicy: 0, floral: 45, sweet: 50 },
+                idealTemp: 'hot',
+                hints: ['🌼 Camomila', '🍯 Doce', '♨️ Quente'],
+                reqIngredients: ['chamomile', 'honey']
+            },
+            {
+                name: 'Mateus, o Botânico',
+                avatar: '🌿',
+                quote: 'Adoro observar como os ingredientes dançam na água! Prepare algo bem <strong class="text-amber-300 font-bold">picante</strong> com <strong class="text-amber-300 font-bold">gengibre</strong> e um toque <strong class="text-citrus-300 font-bold">cítrico</strong>.',
+                target: { citrus: 30, spicy: 65, floral: 0, sweet: 10 },
+                idealTemp: 'hot',
+                hints: ['🫚 Muito Picante', '🍋 Cítrico', '♨️ Quente'],
+                reqIngredients: ['ginger']
+            },
+            {
+                name: 'Sofia, a Violoncelista',
+                avatar: '🎻',
+                quote: 'Antes do ensaio noturno, busco uma infusão <strong class="text-citrus-300 font-bold">quente</strong>, levemente <strong class="text-amber-200 font-bold">adocicada</strong> e <strong class="text-sage-400 font-bold">floral</strong>, sem nada picante.',
+                target: { citrus: 10, spicy: 0, floral: 55, sweet: 35 },
+                idealTemp: 'hot',
+                hints: ['🌼 Floral', '🍯 Suave', '♨️ Quente'],
+                reqIngredients: []
+            }
+        ];
+
+        // ==========================================
+        // 2. ESTADO DO JOGO & SALVAMENTO
+        // ==========================================
+
+        let state = {
+            coins: 60,
+            petals: 0,
+            mode: 'orders', // 'orders' | 'studio'
+            orderIndex: 0,
+            unlockedIngredients: ['lemon', 'ginger', 'mint', 'chamomile', 'honey', 'ice'],
+            unlockedCeramics: ['ivory_porcelain'],
+            activeCeramic: 'ivory_porcelain',
+            unlockedTables: ['slate'],
+            activeTable: 'slate',
+            discoveredRecipes: ['lemon_ginger_elixir'],
+            soundEnabled: true
+        };
+
+        // Estado físico da xícara em tempo real
+        let cup = {
+            waterLevel: 0.85,     // 0 a 1 (começa com água quente pronta para acolher!)
+            temperature: 82,      // °C (20 = gelado, 85 = quente)
+            infusionProgress: 0,  // 0 a 100%
+            swirlVelocity: 0,     // Velocidade angular do redemoinho
+            ripples: [],          // Ondas concêntricas {r, maxR, alpha}
+            steamParticles: [],   // Vapor subindo {x, y, vx, vy, size, alpha, life}
+            items: [],            // Ingredientes flutuando na xícara
+            liquidColor: [245, 243, 235], // RGB atual da água
+            pouringTimer: 0       // Animação de despejar água da chaleira
+        };
+
+        // Coordenadas responsivas da xícara no Canvas
+        let cupGeom = { x: 0, y: 0, radius: 135 };
+
+        // Estado de arraste (Drag & Drop de ingredientes ou mexer com colher)
+        let pointer = {
+            isDown: false,
+            x: 0,
+            y: 0,
+            prevX: 0,
+            prevY: 0,
+            draggingIngredient: null,
+            isStirring: false
+        };
+
+        const SAVE_KEY = 'infusao_zen_save_v1';
+
+        function saveState() {
+            try {
+                localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+            } catch (e) {}
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(SAVE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state = { ...state, ...parsed };
+                    // Migra mesas antigas para o novo padrão escuro
+                    if (!TABLES.some(t => t.id === state.activeTable)) {
+                        state.activeTable = 'slate';
+                    }
+                    if (!state.unlockedTables.includes('slate')) {
+                        state.unlockedTables.push('slate');
+                    }
+                }
+            } catch (e) {}
+        }
+
+        // ==========================================
+        // 3. ÁUDIO PROCEDURAL RELAXANTE (WEB AUDIO API)
+        // ==========================================
+
+        let audioCtx = null;
+        let lastStirSoundTime = 0;
+
+        function ensureAudio() {
+            if (!state.soundEnabled) return null;
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) audioCtx = new AC();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function playSfx(type) {
+            const ctx = ensureAudio();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+
+            if (type === 'plop') {
+                // Som orgânico de ingrediente caindo na água
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(260, now);
+                osc.frequency.exponentialRampToValueAtTime(520, now + 0.09);
+                gain.gain.setValueAtTime(0.12, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.13);
+            } else if (type === 'ceramic') {
+                // Tilintar delicado de porcelana
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(1480, now);
+                gain.gain.setValueAtTime(0.06, now);
+                gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.35);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.36);
+            } else if (type === 'pour') {
+                // Ruído filtrado suave de água despejada
+                const bufferSize = ctx.sampleRate * 0.65;
+                const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+                }
+                const noise = ctx.createBufferSource();
+                noise.buffer = buffer;
+
+                const filter = ctx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.setValueAtTime(650, now);
+                filter.Q.value = 1.4;
+
+                const gain = ctx.createGain();
+                gain.gain.setValueAtTime(0.09, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(ctx.destination);
+                noise.start(now);
+            } else if (type === 'chime') {
+                // Sino tibetano zen
+                [528, 792, 1056].forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.08 / (i + 1), now);
+                    gain.gain.exponentialRampToValueAtTime(0.0005, now + 1.8);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 1.85);
+                });
+            }
+        }
+
+        function toggleAmbientAudio() {
+            state.soundEnabled = !state.soundEnabled;
+            document.getElementById('btn-audio').textContent = state.soundEnabled ? '🔊' : '🔇';
+            if (state.soundEnabled) playSfx('ceramic');
+            saveState();
+        }
+
+        // ==========================================
+        // 4. FÍSICA DA XÍCARA E INGREDIENTES (CANVAS 2D)
+        // ==========================================
+
+        const canvas = document.getElementById('tea-canvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = window.innerWidth * dpr;
+            canvas.height = window.innerHeight * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            cupGeom.x = w * 0.5;
+            cupGeom.y = h * 0.48;
+            // Raio responsivo da tigela/xícara central
+            const minDim = Math.min(w, h);
+            cupGeom.radius = Math.max(95, Math.min(155, minDim * 0.22));
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        function addIngredientToCup(ingId, dropX = null, dropY = null) {
+            const def = INGREDIENTS.find(i => i.id === ingId);
+            if (!def) return;
+
+            if (cup.items.length >= 12) {
+                showToast("A xícara já está bem cheia de ingredientes!", "🍵");
+                return;
+            }
+
+            if (cup.waterLevel < 0.25) {
+                pourHotWater();
+            }
+
+            // Posição inicial dentro do raio interno da xícara
+            const innerR = cupGeom.radius * 0.72;
+            let localX = (Math.random() - 0.5) * innerR * 0.7;
+            let localY = (Math.random() - 0.5) * innerR * 0.7;
+
+            if (dropX !== null && dropY !== null) {
+                const dx = dropX - cupGeom.x;
+                const dy = dropY - cupGeom.y;
+                const dist = Math.hypot(dx, dy);
+                if (dist < innerR * 0.8) {
+                    localX = dx;
+                    localY = dy;
+                }
+            }
+
+            cup.items.push({
+                id: def.id,
+                def: def,
+                x: localX,
+                y: localY,
+                vx: (Math.random() - 0.5) * 18,
+                vy: (Math.random() - 0.5) * 18,
+                angle: Math.random() * Math.PI * 2,
+                vAngle: (Math.random() - 0.5) * 0.8,
+                scale: 0.2, // Cresce suavemente ao cair na água
+                infused: 0  // 0 a 1 quanto já liberou de cor/sabor
+            });
+
+            // Se for gelo, resfria a água
+            if (def.isIce) {
+                cup.temperature = Math.max(8, cup.temperature - 28);
+            }
+
+            // Cria ondas concêntricas na superfície
+            cup.ripples.push({
+                x: localX,
+                y: localY,
+                r: 4,
+                maxR: innerR * 0.95,
+                alpha: 0.55
+            });
+
+            cup.swirlVelocity += (Math.random() > 0.5 ? 1 : -1) * 0.45;
+            playSfx('plop');
+            updateSensoryUI();
+        }
+
+        function pourHotWater() {
+            cup.waterLevel = 0.88;
+            cup.temperature = Math.min(92, cup.temperature + 38);
+            cup.pouringTimer = 0.7;
+            cup.swirlVelocity += 1.2;
+            cup.ripples.push({ x: 0, y: 0, r: 5, maxR: cupGeom.radius * 0.85, alpha: 0.6 });
+            playSfx('pour');
+            updateSensoryUI();
+        }
+
+        function stirCupAction() {
+            cup.swirlVelocity = Math.min(4.5, cup.swirlVelocity + 2.2);
+            cup.ripples.push({ x: 0, y: 0, r: 10, maxR: cupGeom.radius * 0.88, alpha: 0.5 });
+            playSfx('ceramic');
+        }
+
+        function discardCup() {
+            cup.items = [];
+            cup.infusionProgress = 0;
+            cup.liquidColor = [245, 243, 235];
+            cup.temperature = 82;
+            cup.waterLevel = 0.85;
+            cup.swirlVelocity = 0;
+            playSfx('pour');
+            updateSensoryUI();
+            showToast("Xícara lavada e pronta para nova infusão", "💧");
+        }
+
+        // Atualização da simulação física (60 FPS)
+        function updatePhysics(dt) {
+            const innerR = cupGeom.radius * 0.82;
+
+            // Resfriamento natural muito lento
+            if (cup.temperature > 24) {
+                cup.temperature -= dt * 0.35;
+            }
+
+            // Despejo da chaleira
+            if (cup.pouringTimer > 0) {
+                cup.pouringTimer = Math.max(0, cup.pouringTimer - dt);
+            }
+
+            // Amortecimento suave do redemoinho
+            cup.swirlVelocity *= Math.pow(0.45, dt);
+
+            // Atualiza ingredientes flutuantes
+            let totalInfusionSum = 0;
+            const hasLemon = cup.items.some(it => it.id === 'lemon');
+
+            for (let i = 0; i < cup.items.length; i++) {
+                const it = cup.items[i];
+
+                // Animação de entrada na água
+                if (it.scale < 1) {
+                    it.scale = Math.min(1, it.scale + dt * 4.5);
+                }
+
+                // Extração de sabor e cor (mais rápida em água quente e ao mexer!)
+                const tempFactor = cup.temperature > 55 ? 1.4 : 0.75;
+                const stirFactor = 1 + Math.abs(cup.swirlVelocity) * 1.3;
+                it.infused = Math.min(1, it.infused + dt * 0.08 * tempFactor * stirFactor);
+                totalInfusionSum += it.infused;
+
+                // Força tangencial do redemoinho
+                const dist = Math.hypot(it.x, it.y) || 1;
+                const tx = -it.y / dist;
+                const ty = it.x / dist;
+                it.vx += tx * cup.swirlVelocity * 38 * dt;
+                it.vy += ty * cup.swirlVelocity * 38 * dt;
+
+                // Pequena flutuação browniana orgânica
+                it.vx += (Math.random() - 0.5) * 12 * dt;
+                it.vy += (Math.random() - 0.5) * 12 * dt;
+
+                // Arrasto da água
+                it.vx *= Math.pow(0.18, dt);
+                it.vy *= Math.pow(0.18, dt);
+
+                it.x += it.vx * dt;
+                it.y += it.vy * dt;
+                it.angle += (it.vAngle + cup.swirlVelocity * 0.6) * dt;
+
+                // Colisão suave entre ingredientes (empuxo lateral)
+                for (let j = i + 1; j < cup.items.length; j++) {
+                    const other = cup.items[j];
+                    const dx = other.x - it.x;
+                    const dy = other.y - it.y;
+                    const d = Math.hypot(dx, dy) || 1;
+                    const minDist = (it.def.radius + other.def.radius) * 0.85;
+                    if (d < minDist) {
+                        const overlap = (minDist - d) * 0.5;
+                        const nx = dx / d;
+                        const ny = dy / d;
+                        it.x -= nx * overlap;
+                        it.y -= ny * overlap;
+                        other.x += nx * overlap;
+                        other.y += ny * overlap;
+                    }
+                }
+
+                // Mantém dentro da borda interna da xícara
+                const maxAllowed = innerR - it.def.radius * 0.85;
+                const newDist = Math.hypot(it.x, it.y);
+                if (newDist > maxAllowed && maxAllowed > 0) {
+                    const nx = it.x / newDist;
+                    const ny = it.y / newDist;
+                    it.x = nx * maxAllowed;
+                    it.y = ny * maxAllowed;
+                    it.vx -= nx * 15 * dt;
+                    it.vy -= ny * 15 * dt;
+                }
+            }
+
+            // Calcula cor resultante do líquido (mistura realista + reação química da ervilha-borboleta!)
+            let targetR = 244, targetG = 242, targetB = 232; // Água cristalina
+            let weightSum = 1.2;
+
+            cup.items.forEach(it => {
+                let [r, g, b] = it.def.color;
+                // Reação alquímica: Flor azul + Limão = Violeta/Magenta!
+                if (it.id === 'butterfly_pea' && hasLemon) {
+                    r = 175; g = 105; b = 215;
+                }
+                const w = it.infused * it.def.tintStrength * 2.5;
+                targetR += r * w;
+                targetG += g * w;
+                targetB += b * w;
+                weightSum += w;
+            });
+
+            targetR /= weightSum;
+            targetG /= weightSum;
+            targetB /= weightSum;
+
+            cup.liquidColor[0] += (targetR - cup.liquidColor[0]) * dt * 2.5;
+            cup.liquidColor[1] += (targetG - cup.liquidColor[1]) * dt * 2.5;
+            cup.liquidColor[2] += (targetB - cup.liquidColor[2]) * dt * 2.5;
+
+            // Progresso geral de infusão
+            if (cup.items.length > 0) {
+                cup.infusionProgress = Math.min(100, (totalInfusionSum / cup.items.length) * 100);
+            } else {
+                cup.infusionProgress = 0;
+            }
+
+            // Atualiza ondas na superfície
+            for (let i = cup.ripples.length - 1; i >= 0; i--) {
+                const rip = cup.ripples[i];
+                rip.r += dt * 55;
+                rip.alpha -= dt * 0.42;
+                if (rip.alpha <= 0 || rip.r >= rip.maxR) {
+                    cup.ripples.splice(i, 1);
+                }
+            }
+
+            // Gera vapor translúcido se a água estiver quente (> 55°C)
+            if (cup.temperature > 55 && cup.waterLevel > 0.2 && Math.random() < dt * 7) {
+                const angle = Math.random() * Math.PI * 2;
+                const rad = Math.random() * innerR * 0.6;
+                cup.steamParticles.push({
+                    x: Math.cos(angle) * rad,
+                    y: Math.sin(angle) * rad,
+                    vx: (Math.random() - 0.5) * 8,
+                    vy: -12 - Math.random() * 14,
+                    size: 14 + Math.random() * 18,
+                    alpha: 0,
+                    maxAlpha: 0.14 * ((cup.temperature - 55) / 40),
+                    life: 0,
+                    maxLife: 2.2 + Math.random() * 1.2
+                });
+            }
+
+            for (let i = cup.steamParticles.length - 1; i >= 0; i--) {
+                const p = cup.steamParticles[i];
+                p.life += dt;
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.size += dt * 7;
+                const progress = p.life / p.maxLife;
+                p.alpha = Math.sin(progress * Math.PI) * p.maxAlpha;
+                if (p.life >= p.maxLife) {
+                    cup.steamParticles.splice(i, 1);
+                }
+            }
+        }
+
+        // ==========================================
+        // 5. RENDERIZAÇÃO ARTÍSTICA FLAT LAY (CANVAS)
+        // ==========================================
+
+        function renderCanvas() {
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            const cx = cupGeom.x;
+            const cy = cupGeom.y;
+            const R = cupGeom.radius;
+            const ceramic = CERAMICS.find(c => c.id === state.activeCeramic) || CERAMICS[0];
+
+            // Limpa e preenche a mesa
+            const tbl = TABLES.find(t => t.id === state.activeTable) || TABLES[0];
+            ctx.fillStyle = tbl.canvasBg;
+            ctx.fillRect(0, 0, w, h);
+
+            // 1. SOMBRA PROJETADA REALISTA DA XÍCARA NA MESA ESCURA + HALO QUENTE SUAVE
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx, cy, R * 1.18, 0, Math.PI * 2);
+            const warmHalo = ctx.createRadialGradient(cx, cy, R * 0.85, cx, cy, R * 1.25);
+            warmHalo.addColorStop(0, 'rgba(255, 232, 190, 0.14)');
+            warmHalo.addColorStop(1, 'rgba(255, 232, 190, 0)');
+            ctx.fillStyle = warmHalo;
+            ctx.fill();
+            ctx.restore();
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx + 14, cy + 18, R * 1.03, 0, Math.PI * 2);
+            ctx.fillStyle = ceramic.shadow;
+            ctx.filter = 'blur(18px)';
+            ctx.fill();
+            ctx.restore();
+
+            // Sombra de contato mais próxima
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx + 4, cy + 6, R * 1.01, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+            ctx.filter = 'blur(6px)';
+            ctx.fill();
+            ctx.restore();
+
+            // 2. CORPO E BORDA EXTERNA DA CERÂMICA ARTESANAL
+            const rimGrad = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+            rimGrad.addColorStop(0, '#FFFFFF');
+            rimGrad.addColorStop(0.5, ceramic.rimOuter);
+            rimGrad.addColorStop(1, ceramic.rimInner);
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, R, 0, Math.PI * 2);
+            ctx.fillStyle = rimGrad;
+            ctx.fill();
+
+            // 3. INTERIOR DA TIGELA (Recorte circular para o líquido e ingredientes)
+            const innerR = R * 0.88;
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
+            ctx.clip();
+
+            // Fundo cerâmico interno
+            ctx.fillStyle = ceramic.interior;
+            ctx.fillRect(cx - innerR, cy - innerR, innerR * 2, innerR * 2);
+
+            // Sombra interna da borda da tigela (profundidade 3D vista de cima)
+            const innerShadow = ctx.createRadialGradient(cx + 8, cy + 10, innerR * 0.65, cx, cy, innerR);
+            innerShadow.addColorStop(0, 'rgba(0,0,0,0)');
+            innerShadow.addColorStop(1, 'rgba(50, 42, 32, 0.14)');
+            ctx.fillStyle = innerShadow;
+            ctx.fillRect(cx - innerR, cy - innerR, innerR * 2, innerR * 2);
+
+            // 4. LÍQUIDO DA INFUSÃO (Cor dinâmica translúcida)
+            if (cup.waterLevel > 0.05) {
+                const [lr, lg, lb] = cup.liquidColor.map(Math.round);
+                const liqGrad = ctx.createRadialGradient(cx - innerR * 0.25, cy - innerR * 0.25, 10, cx, cy, innerR);
+                liqGrad.addColorStop(0, `rgba(${Math.min(255, lr + 14)}, ${Math.min(255, lg + 14)}, ${Math.min(255, lb + 14)}, 0.72)`);
+                liqGrad.addColorStop(0.75, `rgba(${lr}, ${lg}, ${lb}, 0.85)`);
+                liqGrad.addColorStop(1, `rgba(${Math.max(0, lr - 22)}, ${Math.max(0, lg - 22)}, ${Math.max(0, lb - 22)}, 0.92)`);
+
+                ctx.fillStyle = liqGrad;
+                ctx.fillRect(cx - innerR, cy - innerR, innerR * 2, innerR * 2);
+            }
+
+            // 5. INGREDIENTES FLUTUANDO NO LÍQUIDO (Com sombras submersas e detalhes botânicos)
+            cup.items.forEach(it => {
+                ctx.save();
+                ctx.translate(cx + it.x, cy + it.y);
+                ctx.rotate(it.angle);
+                ctx.scale(it.scale, it.scale);
+
+                // Sombra suave no fundo da xícara
+                ctx.save();
+                ctx.translate(4, 5);
+                ctx.fillStyle = 'rgba(45, 38, 25, 0.14)';
+                ctx.beginPath();
+                ctx.arc(0, 0, it.def.radius * 0.9, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                drawBotanicalItem(ctx, it.id, it.def.radius, it.infused);
+                ctx.restore();
+            });
+
+            // 6. ONDAS CONCÊNTRICAS E REFLEXO ESPECULAR DA JANELA NA ÁGUA
+            cup.ripples.forEach(rip => {
+                ctx.beginPath();
+                ctx.arc(cx + rip.x, cy + rip.y, rip.r, 0, Math.PI * 2);
+                ctx.strokeStyle = `rgba(255, 255, 255, ${rip.alpha * 0.55})`;
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            });
+
+            // Reflexo sutil da janela no canto superior esquerdo do líquido
+            ctx.save();
+            ctx.beginPath();
+            ctx.ellipse(cx - innerR * 0.42, cy - innerR * 0.42, innerR * 0.24, innerR * 0.11, -Math.PI / 4, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+            ctx.fill();
+            ctx.restore();
+
+            ctx.restore(); // Fim do clip interno da xícara
+
+            // 7. BORDA FINA SUPERIOR DA CERÂMICA (Realce luminoso)
+            ctx.beginPath();
+            ctx.arc(cx, cy, R * 0.94, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+            ctx.lineWidth = R * 0.11;
+            ctx.stroke();
+
+            // 8. VAPOR TRANSLÚCIDO SUBINDO
+            cup.steamParticles.forEach(p => {
+                const grad = ctx.createRadialGradient(cx + p.x, cy + p.y, 1, cx + p.x, cy + p.y, p.size);
+                grad.addColorStop(0, `rgba(255, 255, 255, ${p.alpha})`);
+                grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(cx + p.x, cy + p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // 9. JATO D'ÁGUA DA CHALEIRA (Quando despejando água quente)
+            if (cup.pouringTimer > 0) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(cx + R * 1.15, cy - R * 0.95);
+                ctx.quadraticCurveTo(cx + R * 0.3, cy - R * 0.55, cx + 6, cy - 6);
+                ctx.strokeStyle = 'rgba(245, 250, 255, 0.78)';
+                ctx.lineWidth = 6 * (cup.pouringTimer / 0.7);
+                ctx.lineCap = 'round';
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // 10. COLHER DE CERÂMICA/BAMBU QUANDO O USUÁRIO MEXER
+            if (pointer.isStirring) {
+                ctx.save();
+                ctx.translate(pointer.x, pointer.y);
+                ctx.rotate(-0.6);
+                // Sombra da colher
+                ctx.fillStyle = 'rgba(40, 35, 25, 0.18)';
+                ctx.beginPath();
+                ctx.ellipse(4, 6, 13, 19, 0, 0, Math.PI * 2);
+                ctx.fill();
+                // Concha da colher
+                ctx.fillStyle = '#FAF8F5';
+                ctx.strokeStyle = '#D8CFC0';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 12, 18, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                // Cabo
+                ctx.fillStyle = '#E8DFD1';
+                ctx.fillRect(-3, -65, 6, 48);
+                ctx.restore();
+            }
+
+            // 11. INGREDIENTE SENDO ARRASTADO PELO USUÁRIO
+            if (pointer.draggingIngredient) {
+                const def = INGREDIENTS.find(i => i.id === pointer.draggingIngredient);
+                if (def) {
+                    ctx.save();
+                    ctx.translate(pointer.x, pointer.y);
+                    // Sombra flutuante
+                    ctx.save();
+                    ctx.translate(10, 14);
+                    ctx.fillStyle = 'rgba(40, 35, 25, 0.22)';
+                    ctx.beginPath();
+                    ctx.arc(0, 0, def.radius * 1.1, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+
+                    ctx.scale(1.18, 1.18);
+                    drawBotanicalItem(ctx, def.id, def.radius, 0);
+                    ctx.restore();
+                }
+            }
+
+            ctx.restore();
+        }
+
+        // Desenho ilustrado de cada ingrediente botânico visto de cima
+        function drawBotanicalItem(ctx, id, r, infused) {
+            if (id === 'lemon') {
+                // Casca amarela externa
+                ctx.beginPath();
+                ctx.arc(0, 0, r, 0, Math.PI * 2);
+                ctx.fillStyle = '#F3D24F';
+                ctx.fill();
+                // Parte branca interna (albedo)
+                ctx.beginPath();
+                ctx.arc(0, 0, r * 0.86, 0, Math.PI * 2);
+                ctx.fillStyle = '#FDFBF2';
+                ctx.fill();
+                // Gomos cítricos translúcidos
+                const segments = 8;
+                for (let s = 0; s < segments; s++) {
+                    const a1 = (s * Math.PI * 2) / segments + 0.08;
+                    const a2 = ((s + 1) * Math.PI * 2) / segments - 0.08;
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.arc(0, 0, r * 0.78, a1, a2);
+                    ctx.closePath();
+                    ctx.fillStyle = 'rgba(249, 224, 118, 0.85)';
+                    ctx.fill();
+                }
+                // Centro
+                ctx.beginPath();
+                ctx.arc(0, 0, r * 0.14, 0, Math.PI * 2);
+                ctx.fillStyle = '#FDFBF2';
+                ctx.fill();
+            } else if (id === 'ginger') {
+                // Fatia irregular orgânica de gengibre fresco
+                ctx.beginPath();
+                ctx.ellipse(0, 0, r * 1.15, r * 0.82, 0.3, 0, Math.PI * 2);
+                ctx.fillStyle = '#E8CF8B';
+                ctx.fill();
+                ctx.strokeStyle = '#C49F59';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                // Fibras internas sutis
+                ctx.beginPath();
+                ctx.ellipse(0, 0, r * 0.75, r * 0.48, 0.3, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(196, 159, 89, 0.35)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            } else if (id === 'mint') {
+                // Folha de hortelã com nervuras
+                ctx.beginPath();
+                ctx.moveTo(-r * 1.1, 0);
+                ctx.quadraticCurveTo(0, -r * 0.9, r * 1.1, 0);
+                ctx.quadraticCurveTo(0, r * 0.9, -r * 1.1, 0);
+                ctx.fillStyle = '#689F63';
+                ctx.fill();
+                // Nervura central
+                ctx.beginPath();
+                ctx.moveTo(-r * 0.9, 0);
+                ctx.lineTo(r * 0.9, 0);
+                ctx.strokeStyle = '#9BC995';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            } else if (id === 'chamomile') {
+                // Flor de camomila (pétalas brancas + miolo amarelo)
+                const petals = 10;
+                ctx.fillStyle = '#FFFDF7';
+                for (let p = 0; p < petals; p++) {
+                    ctx.save();
+                    ctx.rotate((p * Math.PI * 2) / petals);
+                    ctx.beginPath();
+                    ctx.ellipse(r * 0.62, 0, r * 0.45, r * 0.18, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+                ctx.beginPath();
+                ctx.arc(0, 0, r * 0.38, 0, Math.PI * 2);
+                ctx.fillStyle = '#F2C138';
+                ctx.fill();
+            } else if (id === 'honey') {
+                // Gota dourada translúcida que vai se dissolvendo
+                const alpha = Math.max(0.25, 0.9 - infused * 0.6);
+                ctx.beginPath();
+                ctx.arc(0, 0, r * (1 + infused * 0.35), 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(235, 175, 45, ${alpha})`;
+                ctx.fill();
+            } else if (id === 'ice') {
+                // Cubo de gelo translúcido que encolhe levemente
+                const s = Math.max(0.45, 1 - infused * 0.4);
+                ctx.scale(s, s);
+                ctx.fillStyle = 'rgba(235, 248, 255, 0.65)';
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.roundRect(-r * 0.85, -r * 0.85, r * 1.7, r * 1.7, 5);
+                ctx.fill();
+                ctx.stroke();
+            } else if (id === 'butterfly_pea') {
+                // Flor azul índigo
+                ctx.fillStyle = '#4B74C9';
+                for (let p = 0; p < 5; p++) {
+                    ctx.save();
+                    ctx.rotate((p * Math.PI * 2) / 5);
+                    ctx.beginPath();
+                    ctx.ellipse(r * 0.48, 0, r * 0.55, r * 0.36, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+                ctx.beginPath();
+                ctx.arc(0, 0, r * 0.25, 0, Math.PI * 2);
+                ctx.fillStyle = '#F7E79C';
+                ctx.fill();
+            } else if (id === 'hibiscus') {
+                // Pétala rubi
+                ctx.beginPath();
+                ctx.ellipse(0, 0, r, r * 0.68, 0.2, 0, Math.PI * 2);
+                ctx.fillStyle = '#C93B52';
+                ctx.fill();
+            } else if (id === 'cinnamon') {
+                // Pau de canela enrolado
+                ctx.fillStyle = '#9E5B32';
+                ctx.beginPath();
+                ctx.roundRect(-r * 1.2, -r * 0.32, r * 2.4, r * 0.64, 4);
+                ctx.fill();
+                ctx.strokeStyle = '#753E1D';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            } else if (id === 'peach') {
+                // Fatia curva de pêssego branco
+                ctx.beginPath();
+                ctx.arc(0, 0, r, 0.2, Math.PI - 0.2);
+                ctx.closePath();
+                ctx.fillStyle = '#FAD2BE';
+                ctx.fill();
+                ctx.strokeStyle = '#E88D72';
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+            }
+        }
+
+        // ==========================================
+        // 6. INTERAÇÃO DE PONTEIRO (ARRASTAR & MEXER)
+        // ==========================================
+
+        function startDraggingIngredient(ingId, clientX, clientY) {
+            pointer.isDown = true;
+            pointer.draggingIngredient = ingId;
+            pointer.x = clientX;
+            pointer.y = clientY;
+        }
+
+        window.addEventListener('pointermove', (e) => {
+            pointer.prevX = pointer.x;
+            pointer.prevY = pointer.y;
+            pointer.x = e.clientX;
+            pointer.y = e.clientY;
+
+            // Se estiver arrastando um ingrediente, nada mais
+            if (pointer.draggingIngredient) return;
+
+            // Verifica se o usuário está mexendo dentro da xícara
+            const dist = Math.hypot(pointer.x - cupGeom.x, pointer.y - cupGeom.y);
+            if (pointer.isDown && dist < cupGeom.radius * 0.9) {
+                pointer.isStirring = true;
+                const moveSpeed = Math.hypot(pointer.x - pointer.prevX, pointer.y - pointer.prevY);
+                if (moveSpeed > 1) {
+                    // Calcula sentido horário/anti-horário
+                    const rx = pointer.x - cupGeom.x;
+                    const ry = pointer.y - cupGeom.y;
+                    const vx = pointer.x - pointer.prevX;
+                    const vy = pointer.y - pointer.prevY;
+                    const cross = rx * vy - ry * vx;
+                    const dir = cross >= 0 ? 1 : -1;
+
+                    cup.swirlVelocity = Math.max(-4.5, Math.min(4.5, cup.swirlVelocity + dir * moveSpeed * 0.015));
+
+                    if (Math.random() < 0.22) {
+                        cup.ripples.push({
+                            x: rx * 0.8,
+                            y: ry * 0.8,
+                            r: 3,
+                            maxR: cupGeom.radius * 0.55,
+                            alpha: 0.35
+                        });
+                    }
+
+                    const now = Date.now();
+                    if (now - lastStirSoundTime > 650) {
+                        lastStirSoundTime = now;
+                        playSfx('ceramic');
+                    }
+                }
+            } else {
+                pointer.isStirring = false;
+            }
+        });
+
+        canvas.addEventListener('pointerdown', (e) => {
+            pointer.isDown = true;
+            pointer.x = e.clientX;
+            pointer.y = e.clientY;
+            const dist = Math.hypot(pointer.x - cupGeom.x, pointer.y - cupGeom.y);
+            if (dist < cupGeom.radius * 0.9) {
+                pointer.isStirring = true;
+                cup.ripples.push({
+                    x: pointer.x - cupGeom.x,
+                    y: pointer.y - cupGeom.y,
+                    r: 4,
+                    maxR: cupGeom.radius * 0.7,
+                    alpha: 0.45
+                });
+            }
+        });
+
+        window.addEventListener('pointerup', (e) => {
+            if (pointer.draggingIngredient) {
+                const dist = Math.hypot(e.clientX - cupGeom.x, e.clientY - cupGeom.y);
+                if (dist < cupGeom.radius * 1.15) {
+                    addIngredientToCup(pointer.draggingIngredient, e.clientX, e.clientY);
+                }
+                pointer.draggingIngredient = null;
+            }
+            pointer.isDown = false;
+            pointer.isStirring = false;
+        });
+
+        // ==========================================
+        // 7. CÁLCULO SENSORIAL, SERVIR & AVALIAÇÃO
+        // ==========================================
+
+        function computeTeaStats() {
+            let citrus = 0, spicy = 0, floral = 0, sweet = 0;
+            const counts = {};
+
+            cup.items.forEach(it => {
+                const factor = 0.5 + it.infused * 0.5;
+                citrus += it.def.citrus * factor;
+                spicy += it.def.spicy * factor;
+                floral += it.def.floral * factor;
+                sweet += it.def.sweet * factor;
+                counts[it.id] = (counts[it.id] || 0) + 1;
+            });
+
+            return {
+                citrus: Math.min(100, Math.round(citrus)),
+                spicy: Math.min(100, Math.round(spicy)),
+                floral: Math.min(100, Math.round(floral)),
+                sweet: Math.min(100, Math.round(sweet)),
+                counts
+            };
+        }
+
+        function updateSensoryUI() {
+            const stats = computeTeaStats();
+
+            document.getElementById('stat-citrus-val').textContent = `${stats.citrus}%`;
+            document.getElementById('bar-citrus').style.width = `${stats.citrus}%`;
+
+            document.getElementById('stat-spicy-val').textContent = `${stats.spicy}%`;
+            document.getElementById('bar-spicy').style.width = `${stats.spicy}%`;
+
+            document.getElementById('stat-floral-val').textContent = `${stats.floral}%`;
+            document.getElementById('bar-floral').style.width = `${stats.floral}%`;
+
+            document.getElementById('stat-sweet-val').textContent = `${stats.sweet}%`;
+            document.getElementById('bar-sweet').style.width = `${stats.sweet}%`;
+
+            const infPct = Math.round(cup.infusionProgress);
+            document.getElementById('infusion-pct').textContent = `${infPct}%`;
+            document.getElementById('bar-infusion').style.width = `${infPct}%`;
+
+            const tempBadge = document.getElementById('temp-badge');
+            if (cup.items.length === 0) {
+                tempBadge.textContent = '💧 Água Pura';
+            } else if (cup.temperature >= 60) {
+                tempBadge.textContent = `♨️ Quente (${Math.round(cup.temperature)}°C)`;
+            } else if (cup.temperature <= 32) {
+                tempBadge.textContent = `🧊 Gelado (${Math.round(cup.temperature)}°C)`;
+            } else {
+                tempBadge.textContent = `🌤️ Morno (${Math.round(cup.temperature)}°C)`;
+            }
+        }
+
+        function checkDiscoveredRecipe() {
+            const presentIds = [...new Set(cup.items.map(i => i.id))];
+            for (const rec of SPECIAL_RECIPES) {
+                const hasAll = rec.req.every(r => presentIds.includes(r));
+                if (hasAll) {
+                    if (!state.discoveredRecipes.includes(rec.id)) {
+                        state.discoveredRecipes.push(rec.id);
+                        saveState();
+                        updateTopHUD();
+                        showToast(`Nova Receita Descoberta: ${rec.name}!`, "📖");
+                    }
+                    return rec;
+                }
+            }
+            return null;
+        }
+
+        function captureCupDataURL() {
+            // Gera um recorte quadrado central da xícara no Canvas para a Polaroid
+            const dpr = window.devicePixelRatio || 1;
+            const size = cupGeom.radius * 2.35 * dpr;
+            const sx = (cupGeom.x * dpr) - size / 2;
+            const sy = (cupGeom.y * dpr) - size / 2;
+
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = 300;
+            tempCanvas.height = 300;
+            const tctx = tempCanvas.getContext('2d');
+
+            // Fundo escuro da mesa atual para contrastar com a tigela iluminada
+            const tbl = TABLES.find(t => t.id === state.activeTable) || TABLES[0];
+            tctx.fillStyle = tbl.canvasBg;
+            tctx.fillRect(0, 0, 300, 300);
+            tctx.drawImage(canvas, sx, sy, size, size, 0, 0, 300, 300);
+
+            return tempCanvas.toDataURL('image/png');
+        }
+
+        function serveTea() {
+            if (cup.items.length === 0) {
+                showToast("Adicione pelo menos um ingrediente na xícara!", "🍋");
+                return;
+            }
+
+            if (state.mode === 'studio') {
+                takePolaroidSnapshot();
+                return;
+            }
+
+            const visitor = VISITORS[state.orderIndex % VISITORS.length];
+            const stats = computeTeaStats();
+            const matchedRecipe = checkDiscoveredRecipe();
+
+            // Calcula pontuação de harmonia (0 a 100)
+            const diffCitrus = Math.abs(stats.citrus - visitor.target.citrus);
+            const diffSpicy = Math.abs(stats.spicy - visitor.target.spicy);
+            const diffFloral = Math.abs(stats.floral - visitor.target.floral);
+            const diffSweet = Math.abs(stats.sweet - visitor.target.sweet);
+            const avgDiff = (diffCitrus + diffSpicy + diffFloral + diffSweet) / 4;
+
+            let score = Math.max(25, 100 - avgDiff * 1.15);
+
+            // Bônus se incluiu os ingredientes-chave pedidos
+            const hasReq = visitor.reqIngredients.every(reqId => cup.items.some(i => i.id === reqId));
+            if (hasReq) score = Math.min(100, score + 18);
+
+            // Bônus de temperatura ideal
+            const isHot = cup.temperature >= 55;
+            if ((visitor.idealTemp === 'hot' && isHot) || (visitor.idealTemp === 'cold' && !isHot)) {
+                score = Math.min(100, score + 10);
+            }
+
+            // Bônus de extração aromática
+            score = Math.round(score * (0.75 + 0.25 * (cup.infusionProgress / 100)));
+
+            const coinsEarned = Math.max(15, Math.round(score * 0.45));
+            const petalsEarned = score >= 80 ? 3 : (score >= 55 ? 2 : 1);
+
+            state.coins += coinsEarned;
+            state.petals += petalsEarned;
+            state.orderIndex += 1;
+            saveState();
+            updateTopHUD();
+
+            // Prepara modal de resultado com Polaroid da xícara
+            const photoUrl = captureCupDataURL();
+            document.getElementById('polaroid-img').src = photoUrl;
+            document.getElementById('polaroid-caption').textContent = matchedRecipe ? matchedRecipe.name : `Infusão para ${visitor.name.split(',')[0]}`;
+
+            if (score >= 82) {
+                document.getElementById('result-emoji').textContent = '✨🍵✨';
+                document.getElementById('result-title').textContent = 'Infusão Sublime!';
+                document.getElementById('result-feedback').textContent = 'Simplesmente maravilhoso! O aroma, a temperatura e o equilíbrio de sabores estão impecáveis.';
+            } else if (score >= 55) {
+                document.getElementById('result-emoji').textContent = '🍵';
+                document.getElementById('result-title').textContent = 'Muito Agradável!';
+                document.getElementById('result-feedback').textContent = 'Uma xícara muito acolhedora e bem preparada. Sinto-me revigorado!';
+            } else {
+                document.getElementById('result-emoji').textContent = '🌿';
+                document.getElementById('result-title').textContent = 'Infusão Interessante';
+                document.getElementById('result-feedback').textContent = 'Não era exatamente o perfil que eu imaginava, mas aprecio o carinho no preparo.';
+            }
+
+            document.getElementById('result-subtitle').textContent = `Harmonia Sensorial: ${score}%`;
+            document.getElementById('result-rewards').innerHTML = `
+                <span class="text-citrus-300">+${coinsEarned} 🪙 Moedas</span>
+                <span class="text-sage-400">+${petalsEarned} 🌸 Pétalas</span>
+            `;
+
+            playSfx('chime');
+            document.getElementById('modal-result').classList.remove('hidden');
+            document.getElementById('modal-result').classList.add('flex');
+
+            // Limpa xícara e carrega próximo visitante
+            cup.items = [];
+            cup.infusionProgress = 0;
+            cup.liquidColor = [245, 243, 235];
+            cup.temperature = 82;
+            loadCurrentVisitor();
+            updateSensoryUI();
+        }
+
+        function takePolaroidSnapshot() {
+            const matchedRecipe = checkDiscoveredRecipe();
+            const photoUrl = captureCupDataURL();
+
+            document.getElementById('polaroid-img').src = photoUrl;
+            document.getElementById('polaroid-caption').textContent = matchedRecipe ? matchedRecipe.name : 'Criação do Estúdio Zen';
+            document.getElementById('result-emoji').textContent = '📸';
+            document.getElementById('result-title').textContent = 'Registro Flat Lay';
+            document.getElementById('result-subtitle').textContent = matchedRecipe ? `Receita: ${matchedRecipe.name}` : 'Composição Botânica Livre';
+            document.getElementById('result-feedback').textContent = 'Uma composição harmoniosa capturada sob a luz natural da mesa.';
+            document.getElementById('result-rewards').innerHTML = `<span class="text-stone-700">Temperatura: ${Math.round(cup.temperature)}°C • Extração: ${Math.round(cup.infusionProgress)}%</span>`;
+
+            playSfx('ceramic');
+            document.getElementById('modal-result').classList.remove('hidden');
+            document.getElementById('modal-result').classList.add('flex');
+        }
+
+        function closeResultModal() {
+            document.getElementById('modal-result').classList.add('hidden');
+            document.getElementById('modal-result').classList.remove('flex');
+        }
+
+        // ==========================================
+        // 8. INTERFACE, MODAIS E BANCADA DE TIGELAS
+        // ==========================================
+
+        function renderIngredientsDock() {
+            const dock = document.getElementById('ingredients-dock');
+            const unlockedList = INGREDIENTS.filter(i => state.unlockedIngredients.includes(i.id));
+
+            dock.innerHTML = unlockedList.map(ing => `
+                <div onpointerdown="startDraggingIngredient('${ing.id}', event.clientX, event.clientY)"
+                     onclick="addIngredientToCup('${ing.id}')"
+                     title="${ing.name}: ${ing.desc}"
+                     class="btn-tactile shrink-0 w-16 sm:w-20 py-2 px-1.5 rounded-2xl bg-espresso-700/90 hover:bg-espresso-700 border border-linen-50/12 hover:border-citrus-300/45 flex flex-col items-center justify-center cursor-pointer shadow-md">
+                    <div class="w-9 h-9 rounded-full bg-espresso-900 border border-linen-50/15 shadow-inner flex items-center justify-center text-lg sm:text-xl mb-1">
+                        ${ing.icon}
+                    </div>
+                    <span class="text-[11px] font-bold text-linen-50 truncate w-full text-center">
+                        ${ing.short}
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        function loadCurrentVisitor() {
+            const v = VISITORS[state.orderIndex % VISITORS.length];
+            document.getElementById('visitor-avatar').textContent = v.avatar;
+            document.getElementById('visitor-name').textContent = v.name;
+            document.getElementById('order-number-tag').textContent = `#${String(state.orderIndex + 1).padStart(2, '0')}`;
+            document.getElementById('visitor-quote').innerHTML = v.quote;
+            document.getElementById('visitor-hints').innerHTML = v.hints.map(h => `
+                <span class="text-xs font-bold px-2.5 py-1 rounded-xl bg-espresso-700/90 text-linen-50 border border-linen-50/15">${h}</span>
+            `).join('');
+        }
+
+        function setGameMode(mode) {
+            state.mode = mode;
+            const btnOrders = document.getElementById('mode-btn-orders');
+            const btnStudio = document.getElementById('mode-btn-studio');
+            const panelOrders = document.getElementById('left-panel-orders');
+            const panelStudio = document.getElementById('left-panel-studio');
+            const serveLabel = document.getElementById('serve-btn-label');
+
+            if (mode === 'orders') {
+                btnOrders.className = 'btn-tactile px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all bg-espresso-700 text-linen-50 shadow-sm';
+                btnStudio.className = 'btn-tactile px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all text-linen-300 hover:text-linen-50';
+                panelOrders.classList.remove('hidden');
+                panelStudio.classList.add('hidden');
+                serveLabel.textContent = 'Servir Chá';
+            } else {
+                btnStudio.className = 'btn-tactile px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all bg-espresso-700 text-linen-50 shadow-sm';
+                btnOrders.className = 'btn-tactile px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all text-linen-300 hover:text-linen-50';
+                panelStudio.classList.remove('hidden');
+                panelOrders.classList.add('hidden');
+                serveLabel.textContent = 'Fotografar Xícara';
+            }
+            saveState();
+        }
+
+        function updateTopHUD() {
+            document.getElementById('coins-count').textContent = state.coins;
+            document.getElementById('petals-count').textContent = state.petals;
+            document.getElementById('recipes-badge').textContent = `${state.discoveredRecipes.length}/${SPECIAL_RECIPES.length}`;
+        }
+
+        function openGrimoireModal() {
+            const grid = document.getElementById('grimoire-grid');
+            grid.innerHTML = SPECIAL_RECIPES.map(rec => {
+                const unlocked = state.discoveredRecipes.includes(rec.id);
+                const reqIcons = rec.req.map(id => INGREDIENTS.find(i => i.id === id)?.icon || '🌿').join(' + ');
+                return `
+                    <div class="p-4 rounded-2xl border ${unlocked ? 'bg-espresso-900/90 border-linen-50/15' : 'bg-espresso-950/60 border-linen-50/10 opacity-75'}">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="font-sans font-extrabold text-sm text-linen-50">${unlocked ? rec.name : 'Receita Misteriosa'}</span>
+                            <span class="text-xs px-2.5 py-0.5 rounded-full ${unlocked ? 'bg-sage-600/30 text-sage-400 font-bold border border-sage-400/30' : 'bg-espresso-700 text-linen-300'}">
+                                ${unlocked ? 'Descoberta' : '???'}
+                            </span>
+                        </div>
+                        <div class="text-base my-1.5">${reqIcons}</div>
+                        <p class="text-xs sm:text-sm text-linen-200 leading-relaxed">${rec.desc}</p>
+                    </div>
+                `;
+            }).join('');
+
+            const modal = document.getElementById('modal-grimoire');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function openShopModal() {
+            document.getElementById('shop-coins-label').textContent = state.coins;
+
+            // Ingredientes raros
+            const rareIngs = INGREDIENTS.filter(i => i.cost > 0);
+            document.getElementById('shop-ingredients-grid').innerHTML = rareIngs.map(ing => {
+                const owned = state.unlockedIngredients.includes(ing.id);
+                const canBuy = !owned && state.coins >= ing.cost;
+                return `
+                    <div class="p-3.5 rounded-2xl bg-espresso-900/90 border border-linen-50/15 flex items-center justify-between gap-2.5">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">${ing.icon}</span>
+                            <div>
+                                <div class="font-bold text-xs sm:text-sm text-linen-50">${ing.name}</div>
+                                <div class="text-xs text-linen-300 line-clamp-1">${ing.desc}</div>
+                            </div>
+                        </div>
+                        <button onclick="buyIngredient('${ing.id}')" ${!canBuy ? 'disabled' : ''}
+                            class="btn-tactile shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-extrabold ${owned ? 'bg-sage-600/30 text-sage-400 border border-sage-400/30' : (canBuy ? 'bg-citrus-300 text-espresso-950 shadow-sm' : 'bg-espresso-700 text-linen-400 opacity-60')}">
+                            ${owned ? 'Na Bancada' : `🪙 ${ing.cost}`}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            // Cerâmicas
+            document.getElementById('shop-ceramics-grid').innerHTML = CERAMICS.map(cer => {
+                const owned = state.unlockedCeramics.includes(cer.id);
+                const active = state.activeCeramic === cer.id;
+                const canBuy = !owned && state.coins >= cer.cost;
+                return `
+                    <div class="p-3.5 rounded-2xl bg-espresso-900/90 border ${active ? 'border-sage-400 ring-1 ring-sage-400' : 'border-linen-50/15'} flex flex-col justify-between">
+                        <div>
+                            <div class="w-8 h-8 rounded-full border-2 border-linen-50/30 mb-2 shadow-sm" style="background:${cer.rimOuter}"></div>
+                            <div class="font-bold text-xs sm:text-sm text-linen-50">${cer.name}</div>
+                            <p class="text-xs text-linen-300 mt-1">${cer.desc}</p>
+                        </div>
+                        <button onclick="selectOrBuyCeramic('${cer.id}')" ${(!owned && !canBuy) ? 'disabled' : ''}
+                            class="btn-tactile mt-3 w-full py-2 rounded-xl text-xs font-extrabold ${active ? 'bg-sage-600 text-white' : (owned ? 'bg-espresso-700 text-linen-50' : (canBuy ? 'bg-citrus-300 text-espresso-950' : 'bg-espresso-700 text-linen-400 opacity-60'))}">
+                            ${active ? 'Em Uso' : (owned ? 'Usar' : `🪙 ${cer.cost}`)}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            // Mesas
+            document.getElementById('shop-tables-grid').innerHTML = TABLES.map(tbl => {
+                const owned = state.unlockedTables.includes(tbl.id);
+                const active = state.activeTable === tbl.id;
+                const canBuy = !owned && state.coins >= tbl.cost;
+                return `
+                    <div class="p-3.5 rounded-2xl bg-espresso-900/90 border ${active ? 'border-sage-400 ring-1 ring-sage-400' : 'border-linen-50/15'} flex flex-col justify-between">
+                        <div>
+                            <div class="w-8 h-8 rounded-lg border border-linen-50/20 mb-2" style="background:${tbl.canvasBg}"></div>
+                            <div class="font-bold text-xs sm:text-sm text-linen-50">${tbl.name}</div>
+                            <p class="text-xs text-linen-300 mt-1">${tbl.desc}</p>
+                        </div>
+                        <button onclick="selectOrBuyTable('${tbl.id}')" ${(!owned && !canBuy) ? 'disabled' : ''}
+                            class="btn-tactile mt-3 w-full py-2 rounded-xl text-xs font-extrabold ${active ? 'bg-sage-600 text-white' : (owned ? 'bg-espresso-700 text-linen-50' : (canBuy ? 'bg-citrus-300 text-espresso-950' : 'bg-espresso-700 text-linen-400 opacity-60'))}">
+                            ${active ? 'Em Uso' : (owned ? 'Usar' : `🪙 ${tbl.cost}`)}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            const modal = document.getElementById('modal-shop');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function buyIngredient(id) {
+            const ing = INGREDIENTS.find(i => i.id === id);
+            if (!ing || state.unlockedIngredients.includes(id) || state.coins < ing.cost) return;
+            state.coins -= ing.cost;
+            state.unlockedIngredients.push(id);
+            playSfx('chime');
+            saveState();
+            updateTopHUD();
+            renderIngredientsDock();
+            openShopModal();
+            showToast(`${ing.name} adicionado à sua bancada!`, ing.icon);
+        }
+
+        function selectOrBuyCeramic(id) {
+            const cer = CERAMICS.find(c => c.id === id);
+            if (!cer) return;
+            if (!state.unlockedCeramics.includes(id)) {
+                if (state.coins < cer.cost) return;
+                state.coins -= cer.cost;
+                state.unlockedCeramics.push(id);
+                playSfx('chime');
+            } else {
+                playSfx('ceramic');
+            }
+            state.activeCeramic = id;
+            saveState();
+            updateTopHUD();
+            openShopModal();
+        }
+
+        function selectOrBuyTable(id) {
+            const tbl = TABLES.find(t => t.id === id);
+            if (!tbl) return;
+            if (!state.unlockedTables.includes(id)) {
+                if (state.coins < tbl.cost) return;
+                state.coins -= tbl.cost;
+                state.unlockedTables.push(id);
+                playSfx('chime');
+            } else {
+                playSfx('ceramic');
+            }
+            state.activeTable = id;
+            applyTableTheme();
+            saveState();
+            updateTopHUD();
+            openShopModal();
+        }
+
+        function applyTableTheme() {
+            const tbl = TABLES.find(t => t.id === state.activeTable) || TABLES[0];
+            const body = document.getElementById('table-surface');
+            body.classList.remove('table-slate', 'table-walnut', 'table-basalt');
+            body.classList.add(tbl.className);
+        }
+
+        function closeModals() {
+            document.getElementById('modal-grimoire').classList.add('hidden');
+            document.getElementById('modal-grimoire').classList.remove('flex');
+            document.getElementById('modal-shop').classList.add('hidden');
+            document.getElementById('modal-shop').classList.remove('flex');
+        }
+
+        function showToast(msg, icon = "✨") {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-msg').textContent = msg;
+            document.getElementById('toast-icon').textContent = icon;
+            box.classList.remove('opacity-0', '-translate-y-2');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                box.classList.add('opacity-0', '-translate-y-2');
+            }, 2600);
+        }
+
+        // ==========================================
+        // 9. LOOP PRINCIPAL E INICIALIZAÇÃO
+        // ==========================================
+
+        let lastTime = performance.now();
+        let uiSyncTimer = 0;
+
+        function animate(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            updatePhysics(dt);
+            renderCanvas();
+
+            uiSyncTimer += dt;
+            if (uiSyncTimer >= 0.25) {
+                uiSyncTimer = 0;
+                updateSensoryUI();
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            loadState();
+            resizeCanvas();
+            applyTableTheme();
+            renderIngredientsDock();
+            loadCurrentVisitor();
+            updateTopHUD();
+            setGameMode(state.mode);
+            document.getElementById('btn-audio').textContent = state.soundEnabled ? '🔊' : '🔇';
+
+            // Prepara a xícara inicial inspirada na imagem (Limão Siciliano & Gengibre!)
+            addIngredientToCup('lemon', cupGeom.x - 18, cupGeom.y + 16);
+            addIngredientToCup('ginger', cupGeom.x + 22, cupGeom.y - 14);
+            addIngredientToCup('ginger', cupGeom.x - 10, cupGeom.y - 24);
+            // Simula extração inicial suave para a cor ficar luminosa
+            cup.items.forEach(it => it.infused = 0.65);
+            updateSensoryUI();
+
+            lastTime = performance.now();
+            requestAnimationFrame(animate);
+        };
+    </script>
+</body>
+</html>

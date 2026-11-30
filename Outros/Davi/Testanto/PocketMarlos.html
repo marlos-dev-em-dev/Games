@@ -1,0 +1,1688 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marlo's Pocket — Pixel RPG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================
+       REGIÃO GLOBAL — ESTILOS PIXEL ART
+       ========================================================= */
+    :root {
+      --bg-dark: #0f131a;
+      --panel-bg: #182030;
+      --panel-inner: #222d42;
+      --border-light: #f8fafc;
+      --border-mid: #94a3b8;
+      --border-shadow: #090c12;
+      --accent-green: #39ff14;
+      --accent-cyan: #00f5d4;
+      --accent-gold: #facc15;
+      --accent-red: #ef4444;
+      --font-pixel: 'Press Start 2P', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      image-rendering: pixelated;
+    }
+
+    body {
+      background: #0b0e14;
+      background-image:
+        radial-gradient(#1e293b 2px, transparent 2px),
+        radial-gradient(#162032 2px, #0b0e14 2px);
+      background-size: 32px 32px;
+      background-position: 0 0, 16px 16px;
+      color: var(--border-light);
+      font-family: var(--font-pixel);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      gap: 14px;
+      padding: 16px;
+    }
+
+    /* Moldura Pixelada Retrô */
+    .pixel-box {
+      background: var(--panel-bg);
+      border: 4px solid var(--border-light);
+      box-shadow:
+        inset -4px -4px 0px #0d121c,
+        inset 4px 4px 0px #334155,
+        6px 6px 0px #000000;
+    }
+
+    #game-container {
+      position: relative;
+      width: 648px;
+      height: 488px;
+      border: 4px solid var(--border-light);
+      box-shadow: 0 0 0 4px #090c12, 10px 10px 0px #000000;
+      overflow: hidden;
+      background: #000;
+    }
+
+    canvas {
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    #game-canvas {
+      width: 640px;
+      height: 480px;
+    }
+
+    /* HUD Superior Pixelado */
+    #hud {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .hud-box {
+      background: rgba(15, 20, 32, 0.92);
+      border: 3px solid var(--border-light);
+      box-shadow: inset -2px -2px 0 #090c12, 3px 3px 0 #000;
+      padding: 7px 10px;
+      font-size: 9px;
+      line-height: 1.4;
+      color: #f8fafc;
+    }
+
+    .hud-actions {
+      display: flex;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    /* Botões Pixel Art */
+    .btn {
+      font-family: var(--font-pixel);
+      background: #28354d;
+      color: #f8fafc;
+      border: 3px solid var(--border-light);
+      box-shadow: inset -3px -3px 0 #131a29, 3px 3px 0 #000;
+      font-size: 9px;
+      line-height: 1.3;
+      cursor: pointer;
+      padding: 8px 10px;
+      text-transform: uppercase;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #364869;
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: inset -2px -2px 0 #131a29, 1px 1px 0 #000;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-small {
+      font-size: 8px;
+      padding: 6px 8px;
+    }
+
+    .btn-attack { border-color: #f87171; }
+    .btn-catch  { border-color: #38bdf8; }
+    .btn-switch { border-color: #facc15; }
+    .btn-run    { border-color: #94a3b8; }
+
+    .move-sub {
+      display: block;
+      font-size: 7px;
+      color: #94a3b8;
+      margin-top: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    /* Caixa de Diálogo Pixelada */
+    #dialog-box {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      background: #111827;
+      border: 4px solid var(--border-light);
+      box-shadow: inset -4px -4px 0 #090c12, inset 4px 4px 0 #334155, 4px 4px 0 #000;
+      padding: 14px 16px;
+      font-size: 10px;
+      line-height: 1.7;
+      display: none;
+      z-index: 20;
+    }
+
+    #dialog-hint {
+      font-size: 8px;
+      color: var(--accent-gold);
+      margin-top: 8px;
+      text-align: right;
+      animation: blink 1s steps(2, start) infinite;
+    }
+
+    @keyframes blink {
+      to { opacity: 0.25; }
+    }
+
+    /* Modal de Equipe */
+    #team-modal {
+      position: absolute;
+      inset: 16px;
+      background: #111827;
+      border: 4px solid var(--accent-cyan);
+      box-shadow: inset -4px -4px 0 #090c12, 0 0 0 6px rgba(0, 0, 0, 0.8);
+      padding: 14px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 25;
+    }
+
+    .modal-title {
+      font-size: 11px;
+      color: var(--accent-green);
+      text-align: center;
+      margin-bottom: 10px;
+      text-shadow: 2px 2px 0 #000;
+    }
+
+    #team-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      overflow-y: auto;
+      flex: 1;
+      padding-right: 4px;
+    }
+
+    .team-card {
+      background: #1e293b;
+      border: 3px solid #64748b;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 8px;
+      line-height: 1.5;
+    }
+
+    .team-card.leader {
+      border-color: var(--accent-green);
+      background: #172a28;
+    }
+
+    /* Tela de Batalha Pixelada */
+    #battle-screen {
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.08) 0px,
+          rgba(0, 0, 0, 0.08) 2px,
+          transparent 2px,
+          transparent 4px
+        ),
+        linear-gradient(180deg, #1d3557 0%, #457b9d 50%, #2d6a4f 50%, #1b4332 100%);
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 15;
+    }
+
+    .battle-arena {
+      position: relative;
+      flex: 1;
+      width: 100%;
+    }
+
+    /* Plataformas pixeladas sob os Marlos */
+    .arena-platform {
+      position: absolute;
+      width: 148px;
+      height: 36px;
+      background: #52b788;
+      border: 4px solid #1b4332;
+      box-shadow: inset 0 -6px 0 #40916c, 4px 4px 0 rgba(0, 0, 0, 0.4);
+    }
+    #enemy-platform { top: 132px; right: 56px; }
+    #player-platform { bottom: 14px; left: 56px; }
+
+    .status-card {
+      position: absolute;
+      width: 256px;
+      background: #111827;
+      border: 4px solid var(--border-light);
+      box-shadow: inset -3px -3px 0 #090c12, 4px 4px 0 #000;
+      padding: 10px;
+    }
+    #enemy-status { top: 14px; left: 16px; }
+    #player-status { bottom: 14px; right: 16px; }
+
+    .status-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9px;
+      margin-bottom: 8px;
+      gap: 4px;
+    }
+
+    .type-badge {
+      font-size: 7px;
+      padding: 3px 5px;
+      border: 2px solid #000;
+      letter-spacing: 0.5px;
+    }
+    .type-PEDRA   { background: #d97706; color: #fff; }
+    .type-PAPEL   { background: #2563eb; color: #fff; }
+    .type-TESOURA { background: #dc2626; color: #fff; }
+
+    .hp-bar-bg {
+      width: 100%;
+      height: 12px;
+      background: #090c12;
+      border: 2px solid #94a3b8;
+      margin-bottom: 6px;
+      padding: 1px;
+    }
+
+    .hp-bar-fill {
+      height: 100%;
+      background: #22c55e;
+      transition: width 0.25s steps(10);
+    }
+
+    .hp-text {
+      font-size: 8px;
+      color: #cbd5e1;
+      text-align: right;
+    }
+
+    .sprite-slot {
+      position: absolute;
+      width: 112px;
+      height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+    #enemy-sprite-slot { top: 44px; right: 74px; }
+    #player-sprite-slot { bottom: 26px; left: 74px; }
+
+    .hit-flash { animation: flash 0.22s steps(2) 3; }
+    @keyframes flash {
+      0%, 100% { opacity: 1; transform: translateX(0); }
+      50% { opacity: 0.15; transform: translateX(8px); }
+    }
+
+    /* Painel Inferior de Batalha */
+    .battle-ui {
+      height: 152px;
+      background: #0f172a;
+      border-top: 4px solid var(--border-light);
+      display: flex;
+      padding: 10px;
+      gap: 10px;
+    }
+
+    #battle-log {
+      flex: 1;
+      background: #182030;
+      border: 3px solid #64748b;
+      box-shadow: inset -3px -3px 0 #0b0f19;
+      padding: 10px;
+      font-size: 9px;
+      line-height: 1.65;
+      overflow-y: auto;
+    }
+
+    #battle-actions {
+      width: 280px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      align-content: start;
+    }
+
+    .controls-bar {
+      max-width: 648px;
+      font-size: 8px;
+      line-height: 1.7;
+      color: #94a3b8;
+      text-align: center;
+      background: #111827;
+      border: 3px solid #334155;
+      padding: 8px 12px;
+      box-shadow: 4px 4px 0 #000;
+    }
+
+    .controls-bar span {
+      color: var(--accent-cyan);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="game-container">
+    <canvas id="game-canvas" width="640" height="480"></canvas>
+
+    <!-- HUD EXPLORAÇÃO -->
+    <div id="hud">
+      <div class="hud-box" id="hud-map">VILA INICIAL</div>
+      <div class="hud-box" id="hud-party">MARLOS: 1/6 | CHIPS: 5</div>
+      <div class="hud-actions">
+        <button class="btn btn-small" id="btn-open-team">EQUIPE</button>
+        <button class="btn btn-small" id="btn-sound">SOM:ON</button>
+      </div>
+    </div>
+
+    <!-- CAIXA DE DIÁLOGO -->
+    <div id="dialog-box">
+      <div id="dialog-text"></div>
+      <div id="dialog-hint">[ESPAÇO / ENTER]</div>
+    </div>
+
+    <!-- MODAL DE EQUIPE -->
+    <div id="team-modal">
+      <div class="modal-title">EQUIPE DE MARLOS (CLIQUE P/ LÍDER)</div>
+      <div id="team-grid"></div>
+      <div style="margin-top: 10px; text-align: center;">
+        <button class="btn" id="btn-close-team">FECHAR [ESC]</button>
+      </div>
+    </div>
+
+    <!-- TELA DE BATALHA -->
+    <div id="battle-screen">
+      <div class="battle-arena">
+        <div class="arena-platform" id="enemy-platform"></div>
+        <div class="arena-platform" id="player-platform"></div>
+
+        <div class="status-card" id="enemy-status">
+          <div class="status-header">
+            <span id="enemy-name">Marlos</span>
+            <span id="enemy-type" class="type-badge">PEDRA</span>
+          </div>
+          <div class="hp-bar-bg"><div class="hp-bar-fill" id="enemy-hp-bar"></div></div>
+          <div class="hp-text" id="enemy-hp-text">NV.5 | 25/25</div>
+        </div>
+
+        <div class="sprite-slot" id="enemy-sprite-slot">
+          <canvas id="enemy-canvas" width="96" height="96"></canvas>
+        </div>
+
+        <div class="sprite-slot" id="player-sprite-slot">
+          <canvas id="player-canvas" width="96" height="96"></canvas>
+        </div>
+
+        <div class="status-card" id="player-status">
+          <div class="status-header">
+            <span id="player-name">Marlos</span>
+            <span id="player-type" class="type-badge">PAPEL</span>
+          </div>
+          <div class="hp-bar-bg"><div class="hp-bar-fill" id="player-hp-bar"></div></div>
+          <div class="hp-text" id="player-hp-text">NV.5 | 30/30</div>
+        </div>
+      </div>
+
+      <div class="battle-ui">
+        <div id="battle-log">Uma batalha começou!</div>
+        <div id="battle-actions"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls-bar">
+    <span>WASD / SETAS:</span> ANDAR &nbsp;|&nbsp;
+    <span>ESPAÇO / ENTER:</span> FALAR &nbsp;|&nbsp;
+    <span>PEDRA</span> &gt; <span>TESOURA</span> &gt; <span>PAPEL</span> &gt; <span>PEDRA</span>
+  </div>
+
+  <script>
+    'use strict';
+
+    /* =========================================================
+       CHANGELOG DE IMPLEMENTAÇÃO (análise prévia)
+       [FIX] FUGIR + ATACAR causava crash (race condition)      -> busy + guards
+       [FIX] Modal de equipe não atualizava ao trocar líder     -> renderTeamGrid()
+       [FIX] Troca automática ao desmaiar                       -> forced switch menu
+       [FIX] XP só subia 1 nível por batalha                    -> laço while
+       [FIX] Scroll da página com setas/espaço                  -> preventDefault
+       [FIX] Teclas presas ao perder foco da janela             -> blur limpa keys
+       [FIX] Canvas preto atrás de diálogos                     -> render contínuo
+       [ADD] Golpes mostram tipo e poder | XP no card do jogador | log auto-scroll
+       ========================================================= */
+
+    // =========================================================
+    // BLOCO 1: ÁUDIO 8-BIT, BANCO DE DADOS E REGRAS ELEMENTAIS
+    // =========================================================
+    const Audio8Bit = {
+      ctx: null,
+      enabled: true,
+      init() {
+        if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
+          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      },
+      tone(freq, dur, type = 'square', vol = 0.05, slide = null) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slide) osc.frequency.exponentialRampToValueAtTime(slide, now + dur);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur);
+      },
+      step()  { this.tone(140, 0.04, 'triangle', 0.03, 90); },
+      hit()   { this.tone(190, 0.14, 'sawtooth', 0.08, 55); },
+      heal()  {
+        this.tone(440, 0.09, 'square', 0.05);
+        setTimeout(() => this.tone(660, 0.14, 'square', 0.05), 90);
+      },
+      catch(ok) {
+        this.tone(360, 0.08, 'square', 0.05, 520);
+        setTimeout(() => this.tone(ok ? 780 : 160, 0.2, 'square', 0.06), 110);
+      }
+    };
+
+    const MARLOS_DB = {
+      pedrinho: {
+        id: 'pedrinho', name: 'Marlos Pedra', type: 'PEDRA',
+        skin: '#eab676', hair: '#5c4033', shirt: '#d97706', accent: '#a8a29e', variant: 'rock',
+        baseHp: 28, baseAtk: 11, baseDef: 12, baseSpd: 7,
+        moves: [
+          { name: 'Pedrada', type: 'PEDRA', power: 12 },
+          { name: 'Investida', type: 'NEUTRO', power: 9 }
+        ]
+      },
+      rochaox: {
+        id: 'rochaox', name: 'Marlos Golem', type: 'PEDRA',
+        skin: '#cbd5e1', hair: '#475569', shirt: '#78350f', accent: '#00f5d4', variant: 'golem',
+        baseHp: 35, baseAtk: 13, baseDef: 15, baseSpd: 5,
+        moves: [
+          { name: 'Avalanche', type: 'PEDRA', power: 16 },
+          { name: 'Esmagar', type: 'NEUTRO', power: 11 }
+        ]
+      },
+      folhinha: {
+        id: 'folhinha', name: 'Marlos Folha', type: 'PAPEL',
+        skin: '#f5cba7', hair: '#4a2c18', shirt: '#2563eb', accent: '#39ff14', variant: 'leaf',
+        baseHp: 26, baseAtk: 10, baseDef: 9, baseSpd: 11,
+        moves: [
+          { name: 'Corte Papel', type: 'PAPEL', power: 12 },
+          { name: 'Vento Ágil', type: 'NEUTRO', power: 9 }
+        ]
+      },
+      pergaminho: {
+        id: 'pergaminho', name: 'Marlos Oráculo', type: 'PAPEL',
+        skin: '#e9d5ff', hair: '#f8fafc', shirt: '#1d4ed8', accent: '#facc15', variant: 'oracle',
+        baseHp: 32, baseAtk: 13, baseDef: 11, baseSpd: 12,
+        moves: [
+          { name: 'Pergaminho', type: 'PAPEL', power: 16 },
+          { name: 'Tapa Seco', type: 'NEUTRO', power: 11 }
+        ]
+      },
+      tesourito: {
+        id: 'tesourito', name: 'Marlos Lâmina', type: 'TESOURA',
+        skin: '#fad7a0', hair: '#dc2626', shirt: '#991b1b', accent: '#e2e8f0', variant: 'blade',
+        baseHp: 24, baseAtk: 13, baseDef: 8, baseSpd: 13,
+        moves: [
+          { name: 'Picote', type: 'TESOURA', power: 13 },
+          { name: 'Golpe Rápido', type: 'NEUTRO', power: 9 }
+        ]
+      },
+      laminax: {
+        id: 'laminax', name: 'Marlos Cyber', type: 'TESOURA',
+        skin: '#fde68a', hair: '#00f5d4', shirt: '#1e293b', accent: '#ef4444', variant: 'cyber',
+        baseHp: 30, baseAtk: 16, baseDef: 10, baseSpd: 15,
+        moves: [
+          { name: 'Lâmina X', type: 'TESOURA', power: 17 },
+          { name: 'Corte Laser', type: 'NEUTRO', power: 12 }
+        ]
+      }
+    };
+
+    function getTypeMultiplier(atkType, defType) {
+      const a = (atkType || '').toUpperCase();
+      const d = (defType || '').toUpperCase();
+      if (a === 'PEDRA' && d === 'TESOURA') return 1.5;
+      if (a === 'TESOURA' && d === 'PAPEL') return 1.5;
+      if (a === 'PAPEL' && d === 'PEDRA') return 1.5;
+      if (a === 'TESOURA' && d === 'PEDRA') return 0.65;
+      if (a === 'PAPEL' && d === 'TESOURA') return 0.65;
+      if (a === 'PEDRA' && d === 'PAPEL') return 0.65;
+      return 1.0;
+    }
+
+    function createMarlosInstance(id, level = 5) {
+      const base = MARLOS_DB[id];
+      const maxHp = Math.floor(base.baseHp + level * 4.2);
+      return {
+        id: base.id,
+        name: base.name,
+        type: base.type,
+        skin: base.skin,
+        hair: base.hair,
+        shirt: base.shirt,
+        accent: base.accent,
+        variant: base.variant,
+        level,
+        xp: 0,
+        nextXp: level * 20,
+        maxHp,
+        hp: maxHp,
+        atk: Math.floor(base.baseAtk + level * 1.8),
+        def: Math.floor(base.baseDef + level * 1.5),
+        spd: Math.floor(base.baseSpd + level * 1.4),
+        moves: base.moves
+      };
+    }
+
+    // =========================================================
+    // BLOCO 2: MAPAS (16x12 TILES DE 40x40px)
+    // 0 = Grama | 1 = Árvore | 2 = Caminho | 3 = Grama Alta
+    // 4 = Portal | 5 = Piso Centro de Cura
+    // =========================================================
+    const TILE_SIZE = 40;
+    const MAPS = {
+      vila: {
+        name: 'VILA INICIAL',
+        wildPool: [],
+        wildLevels: [2, 4],
+        grid: [
+          [1,1,1,1,1,1,1,4,4,1,1,1,1,1,1,1],
+          [1,0,0,0,0,0,0,2,2,0,0,0,0,0,0,1],
+          [1,0,1,1,1,0,0,2,2,0,0,5,5,5,0,1],
+          [1,0,1,1,1,0,0,2,2,0,0,5,5,5,0,1],
+          [1,0,0,0,0,0,0,2,2,0,0,0,2,0,0,1],
+          [1,0,0,0,2,2,2,2,2,2,2,2,2,0,0,1],
+          [1,0,0,0,2,0,0,0,0,0,0,0,0,0,0,1],
+          [1,0,0,0,2,0,0,0,0,0,0,0,0,0,0,1],
+          [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+          [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+          [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+          [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+        ],
+        portals: [
+          { x: 7, y: 0, targetMap: 'rota1', targetX: 7, targetY: 10 },
+          { x: 8, y: 0, targetMap: 'rota1', targetX: 8, targetY: 10 }
+        ],
+        npcs: [
+          {
+            id: 'enfermeira', name: 'Enfermeira Bia', x: 12, y: 3, role: 'nurse',
+            type: 'healer', dir: 'down',
+            dialog: 'Seus Marlos foram 100% curados! Boa sorte na Rota 1.'
+          },
+          {
+            id: 'guia', name: 'Prof. Marlo', x: 4, y: 6, role: 'prof',
+            type: 'npc', dir: 'right',
+            dialog: 'Siga ao norte para a Rota 1! Na grama alta vivem Marlos selvagens.'
+          }
+        ]
+      },
+      rota1: {
+        name: 'ROTA 1 - CAMPOS',
+        wildPool: ['pedrinho', 'folhinha', 'tesourito'],
+        wildLevels: [3, 6],
+        grid: [
+          [1,1,1,1,1,1,1,4,4,1,1,1,1,1,1,1],
+          [1,3,3,3,3,0,0,2,2,0,0,3,3,3,3,1],
+          [1,3,3,3,3,0,0,2,2,0,0,3,3,3,3,1],
+          [1,0,0,0,0,0,0,2,2,0,0,0,0,0,0,1],
+          [1,0,0,0,0,0,0,2,2,0,0,0,0,0,0,1],
+          [1,3,3,3,0,0,0,2,2,0,0,0,3,3,3,1],
+          [1,3,3,3,0,0,0,2,2,0,0,0,3,3,3,1],
+          [1,3,3,3,0,0,0,2,2,0,0,0,3,3,3,1],
+          [1,0,0,0,0,0,0,2,2,0,0,0,0,0,0,1],
+          [1,0,0,0,0,0,0,2,2,0,0,0,0,0,0,1],
+          [1,0,0,0,0,0,0,2,2,0,0,0,0,0,0,1],
+          [1,1,1,1,1,1,1,4,4,1,1,1,1,1,1,1]
+        ],
+        portals: [
+          { x: 7, y: 11, targetMap: 'vila', targetX: 7, targetY: 1 },
+          { x: 8, y: 11, targetMap: 'vila', targetX: 8, targetY: 1 },
+          { x: 7, y: 0, targetMap: 'floresta', targetX: 7, targetY: 10 },
+          { x: 8, y: 0, targetMap: 'floresta', targetX: 8, targetY: 10 }
+        ],
+        npcs: [
+          {
+            id: 'treinador1', name: 'Viajante Lucas', x: 6, y: 4, role: 'rival',
+            type: 'trainer', dir: 'right', defeated: false,
+            dialog: 'Ei Davi! Vamos testar nossos Marlos em batalha!',
+            party: [
+              { id: 'pedrinho', level: 4 },
+              { id: 'tesourito', level: 5 }
+            ]
+          }
+        ]
+      },
+      floresta: {
+        name: 'FLORESTA MESTRE',
+        wildPool: ['rochaox', 'pergaminho', 'laminax'],
+        wildLevels: [6, 9],
+        grid: [
+          [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+          [1,3,3,0,0,0,0,2,2,0,0,0,0,3,3,1],
+          [1,3,3,0,0,0,0,2,2,0,0,0,0,3,3,1],
+          [1,3,3,3,3,0,0,2,2,0,0,3,3,3,3,1],
+          [1,3,3,3,3,0,0,2,2,0,0,3,3,3,3,1],
+          [1,0,0,0,0,0,0,2,2,0,0,0,0,0,0,1],
+          [1,0,1,1,0,0,0,2,2,0,0,0,1,1,0,1],
+          [1,0,0,0,0,0,0,2,2,0,0,0,0,0,0,1],
+          [1,3,3,3,0,0,0,2,2,0,0,0,3,3,3,1],
+          [1,3,3,3,0,0,0,2,2,0,0,0,3,3,3,1],
+          [1,0,0,0,0,0,0,2,2,0,0,0,0,0,0,1],
+          [1,1,1,1,1,1,1,4,4,1,1,1,1,1,1,1]
+        ],
+        portals: [
+          { x: 7, y: 11, targetMap: 'rota1', targetX: 7, targetY: 1 },
+          { x: 8, y: 11, targetMap: 'rota1', targetX: 8, targetY: 1 }
+        ],
+        npcs: [
+          {
+            id: 'lider', name: 'Mestre Carla', x: 7, y: 2, role: 'boss',
+            type: 'trainer', dir: 'down', defeated: false,
+            dialog: 'Você chegou ao topo! Mostre o poder dos seus Marlos!',
+            party: [
+              { id: 'rochaox', level: 7 },
+              { id: 'pergaminho', level: 8 },
+              { id: 'laminax', level: 9 }
+            ]
+          }
+        ]
+      }
+    };
+
+    // =========================================================
+    // ESTADO DO JOGO E MOVIMENTO SUAVE
+    // =========================================================
+    const state = {
+      mode: 'explore', // 'explore' | 'dialog' | 'battle' | 'team'
+      mapId: 'vila',
+      player: {
+        x: 7, y: 7,
+        renderX: 7 * TILE_SIZE,
+        renderY: 7 * TILE_SIZE,
+        startX: 7 * TILE_SIZE,
+        startY: 7 * TILE_SIZE,
+        targetX: 7 * TILE_SIZE,
+        targetY: 7 * TILE_SIZE,
+        moving: false,
+        moveProgress: 0,
+        stepCount: 0,
+        dir: 'up',
+        balls: 5,
+        party: [createMarlosInstance('folhinha', 5)]
+      },
+      keys: {},
+      animTick: 0,
+      dialogCallback: null,
+      battle: null
+    };
+
+    const canvas = document.getElementById('game-canvas');
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+
+    // =========================================================
+    // RENDERIZADOR PIXEL ART DE PERSONAGENS E MARLOS
+    // =========================================================
+    function drawHumanPixelCharacter(targetCtx, px, py, dir, walkPhase, role = 'davi') {
+      // Grade 16x16 escalada para 40x40 (2.5px por pixel virtual)
+      const u = 2.5;
+      const p = (gx, gy, gw, gh, color) => {
+        targetCtx.fillStyle = color;
+        targetCtx.fillRect(
+          Math.round(px + gx * u),
+          Math.round(py + gy * u),
+          Math.ceil(gw * u),
+          Math.ceil(gh * u)
+        );
+      };
+
+      const palettes = {
+        davi:  { hair: '#00d2ff', coat: '#f8fafc', shirt: '#1e293b', pants: '#2563eb', skin: '#f5cba7', accent: '#39ff14' },
+        nurse: { hair: '#f472b6', coat: '#ffffff', shirt: '#ec4899', pants: '#f43f5e', skin: '#fde2c4', accent: '#ef4444' },
+        prof:  { hair: '#e2e8f0', coat: '#f1f5f9', shirt: '#0284c7', pants: '#334155', skin: '#f5cba7', accent: '#facc15' },
+        rival: { hair: '#ea580c', coat: '#1e293b', shirt: '#f97316', pants: '#0f172a', skin: '#eab676', accent: '#facc15' },
+        boss:  { hair: '#9333ea', coat: '#3b0764', shirt: '#c084fc', pants: '#1e1b4b', skin: '#f5cba7', accent: '#00f5d4' }
+      };
+      const pal = palettes[role] || palettes.davi;
+
+      // Sombra no chão
+      p(3, 14, 10, 2, 'rgba(0,0,0,0.35)');
+
+      // Cálculo de passos (0 = parado, 1 = passo esquerdo, 2 = parado, 3 = passo direito)
+      const step = walkPhase % 4;
+      const bobY = (step === 1 || step === 3) ? -1 : 0;
+      const leftLegY  = step === 1 ? -1.2 : 0;
+      const rightLegY = step === 3 ? -1.2 : 0;
+      const leftArmY  = step === 3 ? -1 : (step === 1 ? 1 : 0);
+      const rightArmY = step === 1 ? -1 : (step === 3 ? 1 : 0);
+
+      // Pernas e botas
+      if (dir === 'left' || dir === 'right') {
+        const stride = step === 1 ? -1.5 : (step === 3 ? 1.5 : 0);
+        p(6.5 - stride, 11.5, 3, 3, pal.pants);
+        p(6.5 + stride, 11.5, 3, 3, pal.pants);
+        p(6 - stride, 14, 3.5, 1.5, '#0f172a');
+        p(6 + stride, 14, 3.5, 1.5, '#0f172a');
+      } else {
+        p(5, 11.5 + leftLegY, 2.5, 3, pal.pants);
+        p(8.5, 11.5 + rightLegY, 2.5, 3, pal.pants);
+        p(4.5, 14 + leftLegY, 3, 1.5, '#0f172a');
+        p(8.5, 14 + rightLegY, 3, 1.5, '#0f172a');
+      }
+
+      // Tronco / Jaleco / Casaco
+      p(4.5, 6.5 + bobY, 7, 5.5, pal.coat);
+      if (dir !== 'up') {
+        p(6.5, 6.5 + bobY, 3, 5.5, pal.shirt);
+      }
+
+      // Braços com balanço ao andar
+      if (dir === 'left') {
+        p(6.5, 7 + bobY + leftArmY, 3, 4, pal.coat);
+        p(6.5, 10.5 + bobY + leftArmY, 3, 1.5, pal.skin);
+      } else if (dir === 'right') {
+        p(6.5, 7 + bobY + rightArmY, 3, 4, pal.coat);
+        p(6.5, 10.5 + bobY + rightArmY, 3, 1.5, pal.skin);
+        if (role === 'davi') p(7, 10 + bobY + rightArmY, 2.5, 2, pal.accent);
+      } else {
+        p(2.5, 7 + bobY + leftArmY, 2, 3.5, pal.coat);
+        p(2.5, 10 + bobY + leftArmY, 2, 1.5, pal.skin);
+        p(11.5, 7 + bobY + rightArmY, 2, 3.5, pal.coat);
+        p(11.5, 10 + bobY + rightArmY, 2, 1.5, pal.skin);
+        if (role === 'davi' && dir === 'down') {
+          // Portal-Deck brilhando na mão do Davi
+          p(11.5, 9.5 + bobY + rightArmY, 2.2, 2.2, pal.accent);
+        }
+      }
+
+      // Cabeça
+      p(4, 2 + bobY, 8, 5, pal.skin);
+
+      // Cabelo e acessórios por direção
+      if (dir === 'up') {
+        p(3.5, 1 + bobY, 9, 5.5, pal.hair);
+        p(3, 2 + bobY, 1, 3, pal.hair);
+        p(12, 2 + bobY, 1, 3, pal.hair);
+      } else if (dir === 'down') {
+        p(3.5, 0.8 + bobY, 9, 2.2, pal.hair);
+        p(3, 1.8 + bobY, 1.5, 2.2, pal.hair);
+        p(11.5, 1.8 + bobY, 1.5, 2.2, pal.hair);
+        // Olhos
+        p(5.5, 4 + bobY, 1.5, 1.8, '#090c12');
+        p(9, 4 + bobY, 1.5, 1.8, '#090c12');
+        p(5.8, 4.2 + bobY, 0.7, 0.7, '#ffffff');
+        p(9.3, 4.2 + bobY, 0.7, 0.7, '#ffffff');
+      } else if (dir === 'left') {
+        p(4, 0.8 + bobY, 8.5, 2.2, pal.hair);
+        p(8, 2 + bobY, 4.5, 4, pal.hair);
+        p(5, 4 + bobY, 1.5, 1.8, '#090c12');
+        p(5.2, 4.2 + bobY, 0.7, 0.7, '#ffffff');
+      } else if (dir === 'right') {
+        p(3.5, 0.8 + bobY, 8.5, 2.2, pal.hair);
+        p(3.5, 2 + bobY, 4.5, 4, pal.hair);
+        p(9.5, 4 + bobY, 1.5, 1.8, '#090c12');
+        p(9.8, 4.2 + bobY, 0.7, 0.7, '#ffffff');
+      }
+
+      // Touca da Enfermeira Bia
+      if (role === 'nurse' && dir !== 'up') {
+        p(5.5, 0.2 + bobY, 5, 1.5, '#ffffff');
+        p(7.5, 0.4 + bobY, 1, 1.1, '#ef4444');
+      }
+    }
+
+    function drawMarlosSprite(canvasEl, marlos, tick = 0) {
+      const c = canvasEl.getContext('2d');
+      const size = canvasEl.width;
+      c.imageSmoothingEnabled = false;
+      c.clearRect(0, 0, size, size);
+
+      // Grade 24x24 pixel art
+      const u = size / 24;
+      const bounce = Math.sin(tick * 0.12) > 0 ? -1 : 0;
+      const px = (x, y, w, h, color) => {
+        c.fillStyle = color;
+        c.fillRect(
+          Math.round(x * u),
+          Math.round((y + bounce) * u),
+          Math.ceil(w * u),
+          Math.ceil(h * u)
+        );
+      };
+
+      // Sombra fixa no chão
+      c.fillStyle = 'rgba(0,0,0,0.35)';
+      c.fillRect(Math.round(5 * u), Math.round(21 * u), Math.round(14 * u), Math.round(2 * u));
+
+      // Pernas e tênis estilo cartoon
+      px(7, 17, 3.5, 3, '#1e293b');
+      px(13.5, 17, 3.5, 3, '#1e293b');
+      px(6, 19.5, 4.5, 2, '#f8fafc');
+      px(13.5, 19.5, 4.5, 2, '#f8fafc');
+      px(6, 20.5, 4.5, 1, marlos.accent);
+      px(13.5, 20.5, 4.5, 1, marlos.accent);
+
+      // Tronco / Camiseta característica do Marlos
+      px(6, 11, 12, 6.5, marlos.shirt);
+      px(9, 12, 6, 4, marlos.accent);
+
+      // Braços
+      px(3.5, 11.5, 2.5, 4.5, marlos.skin);
+      px(18, 11.5, 2.5, 4.5, marlos.skin);
+
+      // Cabeça redonda pixelada do Marlos
+      px(6, 3.5, 12, 7.5, marlos.skin);
+      px(5, 5, 1, 4.5, marlos.skin); // orelha esq
+      px(18, 5, 1, 4.5, marlos.skin); // orelha dir
+
+      // Cabelo bagunçado clássico do Marlos
+      px(6, 2, 12, 2.5, marlos.hair);
+      px(5, 3, 2, 2.5, marlos.hair);
+      px(17, 3, 2, 2.5, marlos.hair);
+      px(8, 1, 3, 1.5, marlos.hair);
+      px(13, 1.2, 3, 1.5, marlos.hair);
+
+      // Olhos grandes expressivos
+      px(7.5, 6, 3, 3, '#ffffff');
+      px(13.5, 6, 3, 3, '#ffffff');
+      px(8.5, 6.8, 1.5, 1.8, '#090c12');
+      px(14.5, 6.8, 1.5, 1.8, '#090c12');
+
+      // Boca
+      px(10.5, 9.5, 3, 1, '#7f1d1d');
+
+      // Detalhes exclusivos de cada variação dimensional de Marlos
+      if (marlos.variant === 'rock') {
+        // Capacete de pedra e punhos rochosos
+        px(5, 2, 14, 2, '#78716c');
+        px(3, 14, 3.5, 3.5, '#57534e');
+        px(17.5, 14, 3.5, 3.5, '#57534e');
+      } else if (marlos.variant === 'golem') {
+        // Cristais brilhantes nos ombros e testa
+        px(11, 1.5, 2, 3, '#00f5d4');
+        px(3.5, 10, 4, 3, '#64748b');
+        px(16.5, 10, 4, 3, '#64748b');
+        px(10.5, 13, 3, 3, '#00f5d4');
+      } else if (marlos.variant === 'leaf') {
+        // Broto de folha na cabeça e capa de pergaminho
+        px(11, 0, 2, 2.5, '#22c55e');
+        px(13, 0.5, 3, 1.5, '#4ade80');
+        px(5, 11.5, 1.5, 6, '#fef08a');
+      } else if (marlos.variant === 'oracle') {
+        // Turbante místico e pergaminho flutuante
+        px(5.5, 1.5, 13, 3, '#1e3a8a');
+        px(11, 2, 2, 2, '#facc15');
+        px(19.5, 9, 3, 5, '#fef9c3');
+        px(19.5, 9, 3, 1, '#ca8a04');
+      } else if (marlos.variant === 'blade') {
+        // Lâminas de tesoura nos braços e faixa
+        px(6, 4.2, 12, 1.2, '#ef4444');
+        px(1.5, 13, 2.5, 5, '#e2e8f0');
+        px(20, 13, 2.5, 5, '#e2e8f0');
+      } else if (marlos.variant === 'cyber') {
+        // Visor laser neon e espadas duplas
+        px(6.5, 6.2, 11, 2.2, '#090c12');
+        px(7.5, 6.7, 9, 1.2, '#ef4444');
+        px(2, 8, 1.5, 9, '#00f5d4');
+        px(20.5, 8, 1.5, 9, '#00f5d4');
+      }
+    }
+
+    // =========================================================
+    // BLOCO 3: SISTEMA DE BATALHA
+    // =========================================================
+    function triggerWildEncounter(map) {
+      if (!map.wildPool || map.wildPool.length === 0) return;
+      const [minLvl, maxLvl] = map.wildLevels;
+      const level = Math.floor(Math.random() * (maxLvl - minLvl + 1)) + minLvl;
+      const wildId = map.wildPool[Math.floor(Math.random() * map.wildPool.length)];
+      const wildMarlos = createMarlosInstance(wildId, level);
+      startBattle({ isWild: true, enemyParty: [wildMarlos], trainer: null });
+    }
+
+    function startTrainerBattle(trainer) {
+      const enemyParty = trainer.party.map(m => createMarlosInstance(m.id, m.level));
+      startBattle({ isWild: false, enemyParty, trainer });
+    }
+
+    function startBattle({ isWild, enemyParty, trainer }) {
+      const firstAlive = state.player.party.findIndex(m => m.hp > 0);
+      if (firstAlive === -1) return;
+
+      state.mode = 'battle';
+      state.player.moving = false;
+      state.battle = {
+        isWild,
+        trainer,
+        enemyParty,
+        enemyIndex: 0,
+        playerIndex: firstAlive,
+        busy: false,
+        pendingSwitch: false
+      };
+
+      document.getElementById('battle-screen').style.display = 'flex';
+      updateBattleUI();
+      const enemy = getActiveEnemy();
+      setBattleLog(
+        isWild
+          ? `UM ${enemy.name.toUpperCase()} SELVAGEM (NV.${enemy.level}) APARECEU!`
+          : `${trainer.name.toUpperCase()} ENVIOU ${enemy.name.toUpperCase()} (NV.${enemy.level})!`
+      );
+      renderMainBattleMenu();
+    }
+
+    function getActivePlayer() { return state.player.party[state.battle.playerIndex]; }
+    function getActiveEnemy() { return state.battle.enemyParty[state.battle.enemyIndex]; }
+
+    function setBattleLog(msg) {
+      const el = document.getElementById('battle-log');
+      el.innerHTML = msg;
+      el.scrollTop = el.scrollHeight;
+    }
+
+    function updateBattleUI() {
+      const p = getActivePlayer();
+      const e = getActiveEnemy();
+
+      document.getElementById('player-name').textContent = p.name;
+      const pType = document.getElementById('player-type');
+      pType.textContent = p.type;
+      pType.className = `type-badge type-${p.type}`;
+      const pPct = Math.max(0, (p.hp / p.maxHp) * 100);
+      const pBar = document.getElementById('player-hp-bar');
+      pBar.style.width = `${pPct}%`;
+      pBar.style.background = pPct > 50 ? '#22c55e' : pPct > 20 ? '#facc15' : '#ef4444';
+      document.getElementById('player-hp-text').textContent =
+        `NV.${p.level} | ${p.hp}/${p.maxHp} • XP ${p.xp}/${p.nextXp}`;
+
+      document.getElementById('enemy-name').textContent = e.name;
+      const eType = document.getElementById('enemy-type');
+      eType.textContent = e.type;
+      eType.className = `type-badge type-${e.type}`;
+      const ePct = Math.max(0, (e.hp / e.maxHp) * 100);
+      const eBar = document.getElementById('enemy-hp-bar');
+      eBar.style.width = `${ePct}%`;
+      eBar.style.background = ePct > 50 ? '#22c55e' : ePct > 20 ? '#facc15' : '#ef4444';
+      document.getElementById('enemy-hp-text').textContent = `NV.${e.level} | ${e.hp}/${e.maxHp}`;
+
+      drawMarlosSprite(document.getElementById('player-canvas'), p, state.animTick);
+      drawMarlosSprite(document.getElementById('enemy-canvas'), e, state.animTick + 12);
+      updateHUD();
+    }
+
+    function renderMainBattleMenu() {
+      const box = document.getElementById('battle-actions');
+      box.innerHTML = '';
+      const actions = [
+        { label: 'ATACAR', cls: 'btn-attack', fn: renderMoveMenu },
+        { label: `CHIP (${state.player.balls})`, cls: 'btn-catch', fn: attemptCatch },
+        { label: 'TROCAR', cls: 'btn-switch', fn: renderSwitchMenu },
+        { label: 'FUGIR', cls: 'btn-run', fn: attemptRun }
+      ];
+      actions.forEach(a => {
+        const btn = document.createElement('button');
+        btn.className = `btn ${a.cls}`;
+        btn.textContent = a.label;
+        btn.disabled = state.battle.busy;
+        btn.onclick = a.fn;
+        box.appendChild(btn);
+      });
+    }
+
+    function renderMoveMenu() {
+      const box = document.getElementById('battle-actions');
+      box.innerHTML = '';
+      const p = getActivePlayer();
+      p.moves.forEach(move => {
+        const btn = document.createElement('button');
+        btn.className = 'btn btn-attack';
+        btn.innerHTML = `${move.name}<span class="move-sub">${move.type} • POD. ${move.power}</span>`;
+        btn.disabled = state.battle.busy;
+        btn.onclick = () => executePlayerTurn(move);
+        box.appendChild(btn);
+      });
+      const back = document.createElement('button');
+      back.className = 'btn';
+      back.textContent = 'VOLTAR';
+      back.disabled = state.battle.busy;
+      back.onclick = renderMainBattleMenu;
+      box.appendChild(back);
+    }
+
+    function renderSwitchMenu() {
+      const box = document.getElementById('battle-actions');
+      box.innerHTML = '';
+      const forced = !!(state.battle && state.battle.pendingSwitch);
+
+      state.player.party.forEach((m, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'btn btn-switch';
+        btn.textContent = `${m.name.replace('Marlos ', '')} ${m.hp}/${m.maxHp}`;
+        btn.disabled = idx === state.battle.playerIndex || m.hp <= 0;
+        btn.onclick = () => {
+          state.battle.playerIndex = idx;
+          updateBattleUI();
+
+          if (forced) {
+            // Troca por desmaio: NÃO consome turno
+            state.battle.pendingSwitch = false;
+            setBattleLog(`VAI, ${m.name.toUpperCase()}!`);
+            state.battle.busy = false;
+            renderMainBattleMenu();
+          } else {
+            // Troca voluntária: consome turno (inimigo ataca em seguida)
+            setBattleLog(`DAVI ENVIOU ${m.name.toUpperCase()}!`);
+            state.battle.busy = true;
+            renderMainBattleMenu();
+            setTimeout(enemyTurn, 750);
+          }
+        };
+        box.appendChild(btn);
+      });
+
+      if (!forced) {
+        const back = document.createElement('button');
+        back.className = 'btn';
+        back.textContent = 'VOLTAR';
+        back.onclick = renderMainBattleMenu;
+        box.appendChild(back);
+      }
+    }
+
+    function calcDamage(attacker, defender, move) {
+      const mult = getTypeMultiplier(move.type, defender.type);
+      const raw = ((attacker.atk * move.power) / Math.max(6, defender.def)) * 0.45 + 2;
+      const dmg = Math.max(1, Math.round(raw * mult));
+      return { dmg, mult };
+    }
+
+    function flashSlot(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hit-flash');
+      void el.offsetWidth;
+      el.classList.add('hit-flash');
+    }
+
+    function executePlayerTurn(move) {
+      if (!state.battle || state.battle.busy) return;
+      state.battle.busy = true;
+      renderMainBattleMenu();
+
+      const p = getActivePlayer();
+      const e = getActiveEnemy();
+      const { dmg, mult } = calcDamage(p, e, move);
+
+      e.hp = Math.max(0, e.hp - dmg);
+      Audio8Bit.hit();
+      flashSlot('enemy-sprite-slot');
+      updateBattleUI();
+
+      let eff = mult > 1 ? ' SUPER EFETIVO!' : mult < 1 ? ' POUCO EFETIVO...' : '';
+      setBattleLog(`${p.name.toUpperCase()} USOU ${move.name.toUpperCase()} (-${dmg} HP)!${eff}`);
+
+      if (e.hp <= 0) {
+        setTimeout(() => handleEnemyDefeated(), 850);
+      } else {
+        setTimeout(() => enemyTurn(), 850);
+      }
+    }
+
+    function enemyTurn() {
+      if (!state.battle) return;
+
+      const p = getActivePlayer();
+      const e = getActiveEnemy();
+      const move = e.moves[Math.floor(Math.random() * e.moves.length)];
+      const { dmg, mult } = calcDamage(e, p, move);
+
+      p.hp = Math.max(0, p.hp - dmg);
+      Audio8Bit.hit();
+      flashSlot('player-sprite-slot');
+      updateBattleUI();
+
+      let eff = mult > 1 ? ' SUPER EFETIVO!' : mult < 1 ? ' POUCO EFETIVO...' : '';
+      setBattleLog(`${e.name.toUpperCase()} INIMIGO USOU ${move.name.toUpperCase()} (-${dmg} HP)!${eff}`);
+
+      if (p.hp <= 0) {
+        const nextAlive = state.player.party.findIndex(m => m.hp > 0);
+        if (nextAlive !== -1) {
+          // [FIX] Agora o jogador escolhe o substituto (sem custo de turno)
+          setTimeout(() => {
+            if (!state.battle) return;
+            setBattleLog(`${p.name.toUpperCase()} DESMAIOU! ESCOLHA O PRÓXIMO MARLOS.`);
+            state.battle.pendingSwitch = true;
+            renderSwitchMenu();
+          }, 900);
+        } else {
+          setTimeout(() => {
+            if (!state.battle) return;
+            setBattleLog('EQUIPE DERROTADA! TELEPORTANDO PARA VILA INICIAL...');
+            setTimeout(() => {
+              if (!state.battle) return;
+              healParty();
+              state.mapId = 'vila';
+              state.player.x = 7;
+              state.player.y = 7;
+              syncPlayerRenderPos();
+              endBattle();
+            }, 1200);
+          }, 800);
+        }
+      } else {
+        state.battle.busy = false;
+        renderMainBattleMenu();
+      }
+    }
+
+    function handleEnemyDefeated() {
+      if (!state.battle) return;
+
+      const p = getActivePlayer();
+      const e = getActiveEnemy();
+      const xpGain = e.level * 12;
+      p.xp += xpGain;
+
+      let msg = `${e.name.toUpperCase()} CAIU! +${xpGain} XP.`;
+
+      // [FIX] Suporta ganho de múltiplos níveis de uma vez
+      let leveled = false;
+      while (p.xp >= p.nextXp) {
+        p.xp -= p.nextXp;
+        p.level++;
+        p.nextXp = p.level * 20;
+        p.maxHp += 4;
+        p.hp = p.maxHp;
+        p.atk += 2;
+        p.def += 2;
+        p.spd += 1;
+        leveled = true;
+      }
+      if (leveled) msg += ` SUBIU PARA NV.${p.level}!`;
+
+      updateBattleUI();
+      setBattleLog(msg);
+
+      if (state.battle.enemyIndex + 1 < state.battle.enemyParty.length) {
+        setTimeout(() => {
+          if (!state.battle) return;
+          state.battle.enemyIndex++;
+          updateBattleUI();
+          setBattleLog(`${state.battle.trainer.name.toUpperCase()} ENVIOU ${getActiveEnemy().name.toUpperCase()}!`);
+          state.battle.busy = false;
+          renderMainBattleMenu();
+        }, 1200);
+      } else {
+        setTimeout(() => {
+          if (!state.battle) return;
+          if (state.battle.trainer) {
+            state.battle.trainer.defeated = true;
+            state.player.balls += 2;
+            setBattleLog(`VENCEU ${state.battle.trainer.name.toUpperCase()}! +2 MARLO-CHIPS!`);
+            setTimeout(endBattle, 1200);
+          } else {
+            endBattle();
+          }
+        }, 1100);
+      }
+    }
+
+    function attemptCatch() {
+      if (!state.battle || state.battle.busy) return;
+      if (!state.battle.isWild) {
+        setBattleLog('IMPOSSÍVEL CAPTURAR MARLOS DE TREINADOR!');
+        return;
+      }
+      if (state.player.balls <= 0) {
+        setBattleLog('SEM MARLO-CHIPS NA MOCHILA!');
+        return;
+      }
+      if (state.player.party.length >= 6) {
+        setBattleLog('EQUIPE CHEIA (MÁX. 6 MARLOS)!');
+        return;
+      }
+
+      state.battle.busy = true;
+      state.player.balls--;
+      updateHUD();
+      renderMainBattleMenu();
+
+      const e = getActiveEnemy();
+      const catchChance = Math.min(0.9, 0.35 + (1 - e.hp / e.maxHp) * 0.6);
+
+      if (Math.random() < catchChance) {
+        Audio8Bit.catch(true);
+        state.player.party.push(e);
+        setBattleLog(`CAPTUROU ${e.name.toUpperCase()} (NV.${e.level})!`);
+        updateHUD();
+        setTimeout(endBattle, 1200);
+      } else {
+        Audio8Bit.catch(false);
+        setBattleLog(`${e.name.toUpperCase()} ESCAPOU DO CHIP!`);
+        setTimeout(enemyTurn, 900);
+      }
+    }
+
+    function attemptRun() {
+      if (!state.battle || state.battle.busy) return;
+      if (!state.battle.isWild) {
+        setBattleLog('NÃO PODE FUGIR DE DUELO!');
+        return;
+      }
+      // [FIX] Bloqueia o menu durante a fuga (evitava crash FUGIR+ATACAR)
+      state.battle.busy = true;
+      renderMainBattleMenu();
+      setBattleLog('DAVI FUGIU PELO PORTAL!');
+      setTimeout(endBattle, 650);
+    }
+
+    function endBattle() {
+      state.battle = null;
+      state.mode = 'explore';
+      document.getElementById('battle-screen').style.display = 'none';
+      updateHUD();
+    }
+
+    function healParty() {
+      state.player.party.forEach(m => { m.hp = m.maxHp; });
+      Audio8Bit.heal();
+    }
+
+    // =========================================================
+    // BLOCO 4: EXPLORAÇÃO, DIÁLOGOS, EQUIPE E LOOP PIXELADO
+    // =========================================================
+    function showDialog(text, callback = null) {
+      state.mode = 'dialog';
+      state.dialogCallback = callback;
+      document.getElementById('dialog-text').textContent = text;
+      document.getElementById('dialog-box').style.display = 'block';
+    }
+
+    function closeDialog() {
+      document.getElementById('dialog-box').style.display = 'none';
+      state.mode = 'explore';
+      if (state.dialogCallback) {
+        const cb = state.dialogCallback;
+        state.dialogCallback = null;
+        cb();
+      }
+    }
+
+    // [FIX] Render do grid separado da abertura (o grid agora atualiza ao trocar líder)
+    function renderTeamGrid() {
+      const grid = document.getElementById('team-grid');
+      grid.innerHTML = '';
+
+      state.player.party.forEach((mon, idx) => {
+        const card = document.createElement('div');
+        card.className = `team-card ${idx === 0 ? 'leader' : ''}`;
+
+        const mini = document.createElement('canvas');
+        mini.width = 48;
+        mini.height = 48;
+        mini.style.width = '48px';
+        mini.style.height = '48px';
+        drawMarlosSprite(mini, mon, 0);
+
+        const info = document.createElement('div');
+        info.innerHTML = `
+          <div style="color:#fff;">${mon.name}</div>
+          <div style="color:#facc15;">NV.${mon.level} • ${mon.type}</div>
+          <div>HP: ${mon.hp}/${mon.maxHp}</div>
+          <div style="color:${idx === 0 ? '#39ff14' : '#38bdf8'};">
+            ${idx === 0 ? '★ LÍDER' : '[CLIQUE P/ LÍDER]'}
+          </div>
+        `;
+
+        card.appendChild(mini);
+        card.appendChild(info);
+        if (idx > 0) {
+          card.style.cursor = 'pointer';
+          card.onclick = () => {
+            const tmp = state.player.party[0];
+            state.player.party[0] = state.player.party[idx];
+            state.player.party[idx] = tmp;
+            renderTeamGrid();
+          };
+        }
+        grid.appendChild(card);
+      });
+    }
+
+    function openTeamModal() {
+      if (state.mode !== 'explore') return;
+      state.mode = 'team';
+      renderTeamGrid();
+      document.getElementById('team-modal').style.display = 'flex';
+    }
+
+    function closeTeamModal() {
+      document.getElementById('team-modal').style.display = 'none';
+      state.mode = 'explore';
+    }
+
+    function updateHUD() {
+      const map = MAPS[state.mapId];
+      document.getElementById('hud-map').textContent = map.name;
+      document.getElementById('hud-party').textContent =
+        `MARLOS:${state.player.party.length}/6 | CHIPS:${state.player.balls}`;
+    }
+
+    function syncPlayerRenderPos() {
+      state.player.renderX = state.player.x * TILE_SIZE;
+      state.player.renderY = state.player.y * TILE_SIZE;
+      state.player.moving = false;
+      state.player.moveProgress = 0;
+    }
+
+    function startMove(dx, dy, dir) {
+      if (state.player.moving || state.mode !== 'explore') return;
+      state.player.dir = dir;
+      const map = MAPS[state.mapId];
+      const nx = state.player.x + dx;
+      const ny = state.player.y + dy;
+
+      if (ny < 0 || ny >= map.grid.length || nx < 0 || nx >= map.grid[0].length) return;
+      if (map.grid[ny][nx] === 1) return;
+      if (map.npcs.some(n => n.x === nx && n.y === ny)) return;
+
+      state.player.startX = state.player.x * TILE_SIZE;
+      state.player.startY = state.player.y * TILE_SIZE;
+      state.player.targetX = nx * TILE_SIZE;
+      state.player.targetY = ny * TILE_SIZE;
+      state.player.x = nx;
+      state.player.y = ny;
+      state.player.moving = true;
+      state.player.moveProgress = 0;
+      state.player.stepCount++;
+      Audio8Bit.step();
+    }
+
+    function onStepFinished() {
+      const map = MAPS[state.mapId];
+      const { x, y } = state.player;
+      const tile = map.grid[y][x];
+
+      const portal = map.portals.find(p => p.x === x && p.y === y);
+      if (portal) {
+        state.mapId = portal.targetMap;
+        state.player.x = portal.targetX;
+        state.player.y = portal.targetY;
+        syncPlayerRenderPos();
+        updateHUD();
+        return;
+      }
+
+      if (tile === 3 && Math.random() < 0.22) {
+        triggerWildEncounter(map);
+      }
+    }
+
+    function interact() {
+      const map = MAPS[state.mapId];
+      const offsets = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+      const [dx, dy] = offsets[state.player.dir];
+      const tx = state.player.x + dx;
+      const ty = state.player.y + dy;
+
+      const npc = map.npcs.find(n => n.x === tx && n.y === ty);
+      if (!npc) return;
+
+      // Vira o NPC na direção de Davi
+      const opposite = { up: 'down', down: 'up', left: 'right', right: 'left' };
+      npc.dir = opposite[state.player.dir];
+
+      if (npc.type === 'healer') {
+        healParty();
+        showDialog(`${npc.name}: "${npc.dialog}"`);
+      } else if (npc.type === 'trainer') {
+        if (npc.defeated) {
+          showDialog(`${npc.name}: "Você já venceu nosso duelo!"`);
+        } else {
+          showDialog(`${npc.name}: "${npc.dialog}"`, () => startTrainerBattle(npc));
+        }
+      } else {
+        showDialog(`${npc.name}: "${npc.dialog}"`);
+      }
+    }
+
+    document.getElementById('btn-open-team').onclick = openTeamModal;
+    document.getElementById('btn-close-team').onclick = closeTeamModal;
+    document.getElementById('btn-sound').onclick = (e) => {
+      Audio8Bit.enabled = !Audio8Bit.enabled;
+      e.target.textContent = Audio8Bit.enabled ? 'SOM:ON' : 'SOM:OFF';
+    };
+
+    // [ADD] Áudio pronto já no primeiro gesto do usuário
+    window.addEventListener('pointerdown', () => Audio8Bit.init(), { once: true });
+    window.addEventListener('keydown', () => Audio8Bit.init(), { once: true });
+
+    window.addEventListener('keydown', e => {
+      const k = e.key.toLowerCase();
+      state.keys[k] = true;
+
+      // [FIX] Impede o scroll da página com as setas
+      if (k === 'arrowup' || k === 'arrowdown' || k === 'arrowleft' || k === 'arrowright') {
+        e.preventDefault();
+      }
+
+      if (state.mode === 'battle') {
+        if (e.code === 'Space') e.preventDefault();
+        return;
+      }
+
+      if (state.mode === 'team') {
+        if (e.key === 'Escape' || e.code === 'Space') closeTeamModal();
+        return;
+      }
+
+      if (state.mode === 'dialog') {
+        if (e.code === 'Space' || e.code === 'Enter') {
+          e.preventDefault();
+          closeDialog();
+        }
+        return;
+      }
+
+      if (e.code === 'Space' || e.code === 'Enter') {
+        e.preventDefault();
+        interact();
+      }
+    });
+
+    window.addEventListener('keyup', e => {
+      state.keys[e.key.toLowerCase()] = false;
+    });
+
+    // [FIX] Limpa teclas presas quando a janela perde o foco
+    window.addEventListener('blur', () => { state.keys = {}; });
+
+    function processMovement() {
+      if (state.mode !== 'explore') return;
+
+      if (state.player.moving) {
+        state.player.moveProgress += 0.14;
+        if (state.player.moveProgress >= 1) {
+          state.player.renderX = state.player.targetX;
+          state.player.renderY = state.player.targetY;
+          state.player.moving = false;
+          state.player.moveProgress = 0;
+          onStepFinished();
+        } else {
+          const t = state.player.moveProgress;
+          state.player.renderX = state.player.startX + (state.player.targetX - state.player.startX) * t;
+          state.player.renderY = state.player.startY + (state.player.targetY - state.player.startY) * t;
+        }
+        return;
+      }
+
+      if (state.keys['arrowup'] || state.keys['w']) startMove(0, -1, 'up');
+      else if (state.keys['arrowdown'] || state.keys['s']) startMove(0, 1, 'down');
+      else if (state.keys['arrowleft'] || state.keys['a']) startMove(-1, 0, 'left');
+      else if (state.keys['arrowright'] || state.keys['d']) startMove(1, 0, 'right');
+    }
+
+    function drawPixelTile(tile, px, py) {
+      if (tile === 0) {
+        ctx.fillStyle = '#388e3c';
+        ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#4caf50';
+        ctx.fillRect(px + 6, py + 8, 4, 4);
+        ctx.fillRect(px + 24, py + 26, 4, 4);
+      } else if (tile === 1) {
+        // Árvore pixelada
+        ctx.fillStyle = '#2e7d32';
+        ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#5d4037';
+        ctx.fillRect(px + 15, py + 26, 10, 12);
+        ctx.fillStyle = '#1b5e20';
+        ctx.fillRect(px + 4, py + 6, 32, 22);
+        ctx.fillStyle = '#43a047';
+        ctx.fillRect(px + 8, py + 4, 24, 16);
+      } else if (tile === 2) {
+        // Estrada pixelada
+        ctx.fillStyle = '#d7ccc8';
+        ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#bcaaa4';
+        ctx.fillRect(px + 4, py + 6, 8, 6);
+        ctx.fillRect(px + 22, py + 22, 10, 6);
+      } else if (tile === 3) {
+        // Grama alta animada
+        ctx.fillStyle = '#2e7d32';
+        ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+        const sway = Math.sin(state.animTick * 0.08 + px) > 0 ? 2 : 0;
+        ctx.fillStyle = '#76ff03';
+        ctx.fillRect(px + 5 + sway, py + 10, 4, 18);
+        ctx.fillRect(px + 18 - sway, py + 8, 4, 20);
+        ctx.fillRect(px + 30 + sway, py + 12, 4, 16);
+      } else if (tile === 4) {
+        // Portal dimensional pulsante
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+        const pulse = Math.sin(state.animTick * 0.12) > 0 ? 4 : 8;
+        ctx.fillStyle = '#00f5d4';
+        ctx.fillRect(px + pulse, py + pulse, TILE_SIZE - pulse * 2, TILE_SIZE - pulse * 2);
+        ctx.fillStyle = '#39ff14';
+        ctx.fillRect(px + pulse + 4, py + pulse + 4, TILE_SIZE - (pulse + 4) * 2, TILE_SIZE - (pulse + 4) * 2);
+      } else if (tile === 5) {
+        // Piso tecnológico de cura
+        ctx.fillStyle = '#e0f2fe';
+        ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(px + 2, py + 2, TILE_SIZE - 4, TILE_SIZE - 4);
+      }
+    }
+
+    function renderExplore() {
+      const map = MAPS[state.mapId];
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let y = 0; y < map.grid.length; y++) {
+        for (let x = 0; x < map.grid[y].length; x++) {
+          drawPixelTile(map.grid[y][x], x * TILE_SIZE, y * TILE_SIZE);
+        }
+      }
+
+      // Desenha NPCs em pixel art
+      const idlePhase = Math.floor(state.animTick / 28) % 2 === 0 ? 0 : 1;
+      map.npcs.forEach(npc => {
+        const px = npc.x * TILE_SIZE;
+        const py = npc.y * TILE_SIZE;
+        drawHumanPixelCharacter(ctx, px, py, npc.dir || 'down', idlePhase, npc.role);
+
+        if (npc.type === 'trainer' && !npc.defeated) {
+          ctx.fillStyle = '#090c12';
+          ctx.fillRect(px + 14, py - 14, 12, 12);
+          ctx.fillStyle = '#facc15';
+          ctx.fillRect(px + 18, py - 12, 4, 5);
+          ctx.fillRect(px + 18, py - 5, 4, 2);
+        } else if (npc.type === 'healer') {
+          ctx.fillStyle = '#090c12';
+          ctx.fillRect(px + 14, py - 14, 12, 12);
+          ctx.fillStyle = '#39ff14';
+          ctx.fillRect(px + 18, py - 12, 4, 8);
+          ctx.fillRect(px + 16, py - 10, 8, 4);
+        }
+      });
+
+      // Desenha Davi com troca de frame durante a caminhada
+      const walkPhase = state.player.moving
+        ? (state.player.stepCount % 2 === 0 ? 1 : 3)
+        : 0;
+      drawHumanPixelCharacter(
+        ctx,
+        state.player.renderX,
+        state.player.renderY,
+        state.player.dir,
+        walkPhase,
+        'davi'
+      );
+    }
+
+    function gameLoop() {
+      state.animTick++;
+
+      if (state.mode === 'battle') {
+        if (state.battle) {
+          drawMarlosSprite(document.getElementById('player-canvas'), getActivePlayer(), state.animTick);
+          drawMarlosSprite(document.getElementById('enemy-canvas'), getActiveEnemy(), state.animTick + 12);
+        }
+      } else {
+        // [FIX] Mapa continua sendo desenhado atrás de diálogos e do modal
+        if (state.mode === 'explore') processMovement();
+        renderExplore();
+      }
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    updateHUD();
+    gameLoop();
+
+    // Boas-vindas do Prof. Marlo
+    showDialog(
+      'Bem-vindo a MARLO\'S POCKET! Use WASD ou as setas para andar e ESPAÇO para falar. ' +
+      'Na grama alta vivem Marlos selvagens — enfraqueça-os e capture com MARLO-CHIPS!'
+    );
+  </script>
+</body>
+</html>
