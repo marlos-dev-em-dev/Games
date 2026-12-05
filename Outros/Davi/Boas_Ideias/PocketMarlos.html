@@ -894,13 +894,13 @@
     };
 
     const SHOP_ITEMS = [
-      { id: 'chip',         name: 'MARLO-CHIP',  desc: 'Captura Marlos selvagens.',            price: 120 },
-      { id: 'potion',       name: 'POÇÃO',       desc: 'Restaura 30 de HP em batalha.',        price: 80  },
-      { id: 'superPotion',  name: 'SUPER POÇÃO', desc: 'Restaura 80 de HP em batalha.',        price: 220 },
-      { id: 'fullHeal',     name: 'ELIXIR',      desc: 'Restaura TODO o HP em batalha.',       price: 450 },
-      { id: 'xpSmall',      name: 'XP 2x (MIN)', desc: 'Dobra XP ganho por 5 minutos.',        price: 200 },
-      { id: 'xpMedium',     name: 'XP 2x (MED)', desc: 'Dobra XP ganho por 10 minutos.',       price: 350 },
-      { id: 'xpLarge',      name: 'XP 2x (GRD)', desc: 'Dobra XP ganho por 30 minutos.',       price: 600 }
+      { id: 'chip',         name: 'MARLO-CHIP',  desc: 'Captura Marlos selvagens.',            price: 120, heal: 0  },
+      { id: 'potion',       name: 'POÇÃO',       desc: 'Restaura 30 de HP em batalha.',        price: 80,  heal: 30 },
+      { id: 'superPotion',  name: 'SUPER POÇÃO', desc: 'Restaura 80 de HP em batalha.',        price: 220, heal: 80 },
+      { id: 'fullHeal',     name: 'ELIXIR',      desc: 'Restaura TODO o HP em batalha.',       price: 450, heal: -1 },
+      { id: 'xpSmall',      name: 'XP 2x (MIN)', desc: 'Dobra XP ganho por 5 minutos.',        price: 200, heal: 0  },
+      { id: 'xpMedium',     name: 'XP 2x (MED)', desc: 'Dobra XP ganho por 10 minutos.',       price: 350, heal: 0  },
+      { id: 'xpLarge',      name: 'XP 2x (GRD)', desc: 'Dobra XP ganho por 30 minutos.',       price: 600, heal: 0  }
     ];
 
     /* ------------------------------------------------------------------
@@ -2190,7 +2190,7 @@
       }
 
       document.getElementById('hunter-counts').textContent =
-        `EQUIPE {state.player.party.length}/6 • ESTOQUE ${state.player.storage.length}/${STORAGE_MAX}`;
+        `EQUIPE ${state.player.party.length}/6 • ESTOQUE ${state.player.storage.length}/${STORAGE_MAX}`;
     }
 
     function storeMarlos(idx) {
@@ -2394,7 +2394,7 @@
     function updateHUD() {
       document.getElementById('hud-map').textContent = MAPS[state.mapId].name;
       document.getElementById('hud-party').textContent =
-        `MARLOS:${state.player.party.length}/6 | CHIPS:${state.player.balls} | $$$${state.player.coins}`;
+        `MARLOS:${state.player.party.length}/6 | CHIPS:${state.player.balls} | $${state.player.coins}`;
       document.getElementById('hud-storage').textContent =
         `ESTOQUE:${state.player.storage.length}`;
     }
