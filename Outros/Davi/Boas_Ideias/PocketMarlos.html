@@ -63,8 +63,8 @@
 
     #game-container {
       position: relative;
-      width: 648px;
-      height: 488px;
+      width: 1088px;
+      height: 768px;
       border: 4px solid var(--border-light);
       box-shadow: 0 0 0 4px #090c12, 10px 10px 0px #000000;
       overflow: hidden;
@@ -78,8 +78,8 @@
     }
 
     #game-canvas {
-      width: 640px;
-      height: 480px;
+      width: 1080;
+      height: 760;
     }
 
     #hud {
@@ -551,7 +551,7 @@
 <body>
 
   <div id="game-container">
-    <canvas id="game-canvas" width="640" height="480"></canvas>
+    <canvas id="game-canvas" width="1080" height="760"></canvas>
 
     <div id="hud">
       <div class="hud-box" id="hud-map">VILA INICIAL</div>
@@ -1229,6 +1229,7 @@
     const ctx = canvas.getContext('2d');
     ctx.imageSmoothingEnabled = false;
 
+    ctx.scale(canvas.width / 640, canvas.height / 480);
     // =========================================================
     // INDEX (DEX)
     // =========================================================
@@ -2632,7 +2633,7 @@
 
     function renderExplore() {
       const map = MAPS[state.mapId];
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.clearRect(0, 0, 640, 840);
 
       for (let y = 0; y < map.grid.length; y++) {
         for (let x = 0; x < map.grid[y].length; x++) {
